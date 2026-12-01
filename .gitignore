@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Next.js build & cache
+.next/
+*/.next/
+out/
+*/out/
+
+# Environment & local state
+.env
+.env*.local
+backend/src/data/inquiries.json
+backend/src/data/newsletter.json
+
+# OS & logs
+.DS_Store
+*.log
+npm-debug.log*
+.vercel

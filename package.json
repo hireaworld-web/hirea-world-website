@@ -1,0 +1,17 @@
+{
+  "name": "hirea-world-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "hiréa WORLD — Wearable Architecture full-stack website (Next.js + GSAP + Locomotive Scroll + cursor.js + Node.js API)",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c yellow,cyan \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "concurrently -n API,WEB -c yellow,cyan \"npm --prefix backend start\" \"npm --prefix frontend start\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
+
