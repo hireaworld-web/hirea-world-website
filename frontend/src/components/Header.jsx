@@ -8,7 +8,7 @@ import { useApp } from "./AppContext";
 import { fetchCollections } from "@/lib/api";
 
 const NAV_ITEMS = [
-  { label: "Woman", href: "/collection" },
+  { label: "Shop", href: "/collection" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
