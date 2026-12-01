@@ -18,6 +18,7 @@ export default function Header() {
   const { bag, wishlist, bagOpen, setBagOpen, searchOpen, setSearchOpen, removeFromBag } =
     useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [comingSoonFeature, setComingSoonFeature] = useState(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -90,42 +91,40 @@ export default function Header() {
               type="button"
               className="icon-btn"
               aria-label="Search garments"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => setComingSoonFeature("Archive Search")}
               data-cursor-magnetic
             >
               <Search size={18} strokeWidth={1.5} />
             </button>
 
-            <Link
-              href="/collection"
+            <button
+              type="button"
               className="icon-btn"
               aria-label="Saved pieces"
-              title={`Saved (${wishlist.length})`}
+              onClick={() => setComingSoonFeature("Saved Wishlist")}
               data-cursor-magnetic
             >
               <Bookmark size={18} strokeWidth={1.5} />
-              {wishlist.length > 0 && <span className="bag-badge">{wishlist.length}</span>}
-            </Link>
+            </button>
 
-            <Link
-              href="/contact"
+            <button
+              type="button"
               className="icon-btn"
-              aria-label="Atelier appointment"
-              title="Book Atelier Appointment"
+              aria-label="Client account"
+              onClick={() => setComingSoonFeature("Private Client Account")}
               data-cursor-magnetic
             >
               <User size={18} strokeWidth={1.5} />
-            </Link>
+            </button>
 
             <button
               type="button"
               className="icon-btn"
               aria-label="Open shopping bag"
-              onClick={() => setBagOpen(true)}
+              onClick={() => setComingSoonFeature("Atelier Bag")}
               data-cursor-magnetic
             >
               <ShoppingBag size={18} strokeWidth={1.5} />
-              {totalBagCount > 0 && <span className="bag-badge">{totalBagCount}</span>}
             </button>
           </div>
         </div>
@@ -455,6 +454,96 @@ export default function Header() {
                 </Link>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Coming Soon Modal */}
+      {comingSoonFeature && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 240,
+            backgroundColor: "rgba(36, 20, 7, 0.55)",
+            backdropFilter: "blur(6px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+          }}
+          onClick={() => setComingSoonFeature(null)}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: 460,
+              backgroundColor: "var(--bg-ivory)",
+              border: "1px solid var(--border-sand)",
+              padding: "36px 32px",
+              textAlign: "center",
+              position: "relative",
+              boxShadow: "0 28px 64px rgba(0, 0, 0, 0.22)",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setComingSoonFeature(null)}
+              aria-label="Close modal"
+              style={{ position: "absolute", top: 14, right: 14 }}
+            >
+              <X size={18} />
+            </button>
+
+            <span
+              style={{
+                fontSize: 10.5,
+                letterSpacing: "0.24em",
+                textTransform: "uppercase",
+                color: "var(--accent-gold)",
+              }}
+            >
+              hiréa WORLD &middot; {comingSoonFeature}
+            </span>
+
+            <h3 className="font-serif" style={{ fontSize: 38, fontWeight: 500, marginTop: 10 }}>
+              Coming Soon
+            </h3>
+
+            <div className="gold-rule" style={{ marginInline: "auto", marginBlock: "18px 20px" }} />
+
+            <p
+              style={{
+                fontSize: 14,
+                lineHeight: 1.75,
+                color: "var(--text-secondary)",
+                marginBottom: 26,
+              }}
+            >
+              We are thoughtfully crafting our digital {comingSoonFeature.toLowerCase()} experience.
+              For private appointments or bespoke inquiries, connect with our Kala Ghoda atelier.
+            </p>
+
+            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+              <Link
+                href="/contact"
+                className="btn-espresso"
+                onClick={() => setComingSoonFeature(null)}
+                data-cursor-magnetic
+              >
+                Contact Atelier
+              </Link>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setComingSoonFeature(null)}
+                data-cursor-magnetic
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
