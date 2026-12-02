@@ -11,9 +11,9 @@
   --accent-gold: #b5945b;
   --accent-gold-light: #d0b27a;
   --border-sand: #e5ddd2;
-  --font-serif: "Cormorant Garamond", "Baskerville", "Georgia", serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Montserrat", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 * {
