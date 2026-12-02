@@ -5,7 +5,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  outputFileTracingRoot: path.join(__dirname, "../"),
+  outputFileTracingRoot: process.env.VERCEL ? __dirname : path.join(__dirname, "../"),
   images: {
     unoptimized: true,
   },
