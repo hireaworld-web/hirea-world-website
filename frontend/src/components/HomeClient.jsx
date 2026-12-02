@@ -138,34 +138,32 @@ export default function HomeClient({ brand }) {
       {/* 4. The HIRÉA Way (3-Column Philosophy, Craft, Vision) */}
       <section className="way-section">
         <div className="editorial-container">
-          <div className="way-card-surface">
-            <div className="way-header" data-gsap-reveal>
-              <div className="way-eyebrow">{brand.waySection.eyebrow}</div>
-              <h2 className="way-title">{brand.waySection.title}</h2>
-            </div>
+          <div className="way-header" data-gsap-reveal>
+            <div className="way-eyebrow">{brand.waySection.eyebrow}</div>
+            <h2 className="way-title">{brand.waySection.title}</h2>
+          </div>
 
-            <div className="way-grid">
-              {brand.waySection.pillars.map((pillar, idx) => (
-                <article
-                  key={pillar.id}
-                  className="way-pillar"
-                  data-gsap-reveal
-                  data-gsap-delay={idx * 0.12}
+          <div className="way-grid">
+            {brand.waySection.pillars.map((pillar, idx) => (
+              <article
+                key={pillar.id}
+                className="way-pillar"
+                data-gsap-reveal
+                data-gsap-delay={idx * 0.12}
+              >
+                <Link
+                  href="/about"
+                  className="way-pillar-img"
+                  style={{ display: "block" }}
+                  data-cursor-text="READ"
                 >
-                  <Link
-                    href="/about"
-                    className="way-pillar-img"
-                    style={{ display: "block" }}
-                    data-cursor-text="READ"
-                  >
-                    <img src={pillar.image} alt={pillar.title} />
-                  </Link>
-                  <div className="way-pillar-rule" />
-                  <h3 className="way-pillar-title">{pillar.title}</h3>
-                  <p className="way-pillar-text">{pillar.description}</p>
-                </article>
-              ))}
-            </div>
+                  <img src={pillar.image} alt={pillar.title} />
+                </Link>
+                <div className="way-pillar-rule" />
+                <h3 className="way-pillar-title">{pillar.title}</h3>
+                <p className="way-pillar-text">{pillar.description}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
