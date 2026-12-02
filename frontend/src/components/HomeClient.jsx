@@ -94,26 +94,28 @@ export default function HomeClient({ brand }) {
       </section>
 
       {/* 2. 50/50 Split Editorial Feature: Wearable Architecture */}
-      <section className="split-feature split-feature--spaced">
-        <div className="split-media" data-cursor-text="ATELIER">
-          <img
-            src={brand.about.founderImage}
-            alt="Sheetal Bheda in the hiréa Studio"
-            data-scroll
-            data-scroll-speed="-0.8"
-          />
-        </div>
-
-        <div className="split-copy" data-gsap-reveal>
-          <h2 className="split-title">{brand.about.title}</h2>
-          <div className="gold-rule" />
-          <div className="split-paragraphs">
-            {brand.about.paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+      <div className="split-feature-wrap">
+        <section className="split-feature">
+          <div className="split-media" data-cursor-text="ATELIER">
+            <img
+              src={brand.about.founderImage}
+              alt="Sheetal Bheda in the hiréa Studio"
+              data-scroll
+              data-scroll-speed="-0.8"
+            />
           </div>
-        </div>
-      </section>
+
+          <div className="split-copy" data-gsap-reveal>
+            <h2 className="split-title">{brand.about.title}</h2>
+            <div className="gold-rule" />
+            <div className="split-paragraphs">
+              {brand.about.paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
 
       {/* 3. Framed Boutique / Atelier Showcase */}
       <section className="boutique-showcase">
