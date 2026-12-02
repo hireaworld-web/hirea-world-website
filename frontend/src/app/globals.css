@@ -442,6 +442,10 @@ img {
   min-height: 520px;
 }
 
+.split-feature--spaced {
+  margin-top: clamp(28px, 4vw, 52px);
+}
+
 .split-media {
   position: relative;
   overflow: hidden;

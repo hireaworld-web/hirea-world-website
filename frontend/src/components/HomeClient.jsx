@@ -94,7 +94,7 @@ export default function HomeClient({ brand }) {
       </section>
 
       {/* 2. 50/50 Split Editorial Feature: Wearable Architecture */}
-      <section className="split-feature">
+      <section className="split-feature split-feature--spaced">
         <div className="split-media" data-cursor-text="ATELIER">
           <img
             src={brand.about.founderImage}
