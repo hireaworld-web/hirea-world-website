@@ -139,7 +139,6 @@ export default function HomeClient({ brand }) {
       <section className="way-section">
         <div className="editorial-container">
           <div className="way-header" data-gsap-reveal>
-            <div className="way-eyebrow">{brand.waySection.eyebrow}</div>
             <h2 className="way-title">{brand.waySection.title}</h2>
           </div>
 
