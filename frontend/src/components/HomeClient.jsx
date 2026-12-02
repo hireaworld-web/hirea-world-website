@@ -169,23 +169,21 @@ export default function HomeClient({ brand }) {
 
       {/* 5. Closing Horizontal Split Dark Banner */}
       <section className="closing-banner-wrap">
-        <div className="editorial-container">
-          <div className="closing-banner" data-gsap-reveal data-cursor-theme="dark">
-            <div className="closing-banner-media">
-              <img
-                src={brand.closingBanner.image}
-                alt="Handwoven handloom texture close-up"
-                data-scroll
-                data-scroll-speed="-0.6"
-              />
-            </div>
+        <div className="closing-banner" data-gsap-reveal data-cursor-theme="dark">
+          <div className="closing-banner-media">
+            <img
+              src={brand.closingBanner.image}
+              alt="Handwoven handloom texture close-up"
+              data-scroll
+              data-scroll-speed="-0.6"
+            />
+          </div>
 
-            <div className="closing-banner-copy">
-              <span className="closing-banner-brand">{brand.closingBanner.brand}</span>
-              <h2 className="closing-banner-title">{brand.closingBanner.title}</h2>
-              <div className="closing-banner-rule" />
-              <p className="closing-banner-sub">{brand.closingBanner.subtitle}</p>
-            </div>
+          <div className="closing-banner-copy">
+            <span className="closing-banner-brand">{brand.closingBanner.brand}</span>
+            <h2 className="closing-banner-title">{brand.closingBanner.title}</h2>
+            <div className="closing-banner-rule" />
+            <p className="closing-banner-sub">{brand.closingBanner.subtitle}</p>
           </div>
         </div>
       </section>
