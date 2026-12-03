@@ -137,7 +137,7 @@ export async function saveUploadedImage({ filename, dataUrl, githubToken }) {
   }
 
   return {
-    url: `/uploads/${finalName}`,
+    url: `/api/uploads/${finalName}`,
     savedLocally: true,
     filename: finalName,
     repoPath,

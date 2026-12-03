@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEditor } from "./EditorContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,10 +21,25 @@ export default function SmoothScrollProvider({ children }) {
   const containerRef = useRef(null);
   const locoRef = useRef(null);
   const pathname = usePathname();
+  const { isEditMode } = useEditor();
 
   useEffect(() => {
-    let scrollEl = containerRef.current;
+    const scrollEl = containerRef.current;
     if (!scrollEl) return;
+
+    // Use standard native scrolling during Edit Mode so inline edits, modals, and footer padding never desync
+    if (isEditMode) {
+      document.documentElement.classList.remove("has-scroll-smooth", "has-scroll-init");
+      scrollEl.style.transform = "";
+      scrollEl.querySelectorAll("[data-scroll]").forEach((el) => {
+        el.style.transform = "";
+      });
+      scrollEl.querySelectorAll("[data-gsap-reveal]").forEach((el) => {
+        el.style.opacity = "1";
+        el.style.transform = "";
+      });
+      return () => {};
+    }
 
     let destroyed = false;
     let resizeObserver = null;
@@ -67,7 +83,6 @@ export default function SmoothScrollProvider({ children }) {
       };
       ScrollTrigger.addEventListener("refresh", handleRefresh);
 
-      // Animate [data-gsap-reveal] blocks cleanly inside the scroll container
       const revealNodes = scrollEl.querySelectorAll("[data-gsap-reveal]");
       revealNodes.forEach((node) => {
         const delay = Number(node.getAttribute("data-gsap-delay") || 0);
@@ -90,7 +105,6 @@ export default function SmoothScrollProvider({ children }) {
         );
       });
 
-      // Keep Locomotive Scroll updated when images load
       resizeObserver = new ResizeObserver(() => {
         if (locoRef.current) locoRef.current.update();
         ScrollTrigger.refresh();
@@ -123,8 +137,9 @@ export default function SmoothScrollProvider({ children }) {
         locoRef.current.destroy();
         locoRef.current = null;
       }
+      document.documentElement.classList.remove("has-scroll-smooth", "has-scroll-init");
     };
-  }, [pathname]);
+  }, [pathname, isEditMode]);
 
   const refresh = () => {
     if (locoRef.current) locoRef.current.update();
@@ -147,4 +162,3 @@ export default function SmoothScrollProvider({ children }) {
     </ScrollContext.Provider>
   );
 }
-

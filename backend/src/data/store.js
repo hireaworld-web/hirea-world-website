@@ -313,7 +313,7 @@ export async function saveUploadedImage({ filename, dataUrl, githubToken }) {
       // ignore GitHub API upload errors; local file saved
     }
   }
-  return { url: `/uploads/${finalName}`, savedLocally: true, filename: finalName, repoPath };
+  return { url: `/api/uploads/${finalName}`, savedLocally: true, filename: finalName, repoPath };
 }
 
 export async function saveSiteConfigAndSync({ config, githubToken }) {

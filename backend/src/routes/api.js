@@ -1,3 +1,6 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { Router } from "express";
 import {
   COLLECTION_ITEMS,
@@ -11,6 +14,16 @@ import {
 } from "../data/store.js";
 
 const router = Router();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const UPLOADS_DIR = path.resolve(__dirname, "../../../frontend/public/uploads");
+const MIME_MAP = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+};
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -160,6 +173,20 @@ router.post("/newsletter", async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+});
+
+router.get("/uploads/:filename", async (req, res) => {
+  const safe = path.basename(String(req.params.filename || ""));
+  const filePath = path.join(UPLOADS_DIR, safe);
+  try {
+    const data = await fs.readFile(filePath);
+    const ext = path.extname(filePath).toLowerCase();
+    res.setHeader("Content-Type", MIME_MAP[ext] || "application/octet-stream");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    return res.send(data);
+  } catch {
+    return res.status(404).json({ ok: false, error: "Image not found" });
   }
 });
 
