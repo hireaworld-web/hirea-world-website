@@ -103,8 +103,8 @@ img {
 }
 
 .hirea-cursor-ring.is-label {
-  width: 82px;
-  height: 82px;
+  width: 96px;
+  height: 96px;
   border-color: rgba(250, 248, 245, 0.75);
   background-color: rgba(54, 32, 13, 0.88);
   backdrop-filter: blur(4px);
@@ -122,7 +122,7 @@ img {
   font-family: var(--font-sans);
   font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #faf8f5;
   opacity: 0;
@@ -633,6 +633,7 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: 6px;
 }
 
 .closing-banner-brand {

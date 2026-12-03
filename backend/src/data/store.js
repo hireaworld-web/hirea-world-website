@@ -353,11 +353,14 @@ export async function saveSiteConfigAndSync({ config, githubToken }) {
   let githubMessage = "Saved on live site.";
 
   try {
-    await execFileAsync(
-      "git",
-      ["add", "frontend/src/data/site-config.json", "frontend/public/uploads"],
-      { cwd: REPO_ROOT }
-    );
+    const pathsToStage = ["frontend/src/data/site-config.json"];
+    try {
+      await fs.access(path.join(REPO_ROOT, "frontend", "public", "uploads"));
+      pathsToStage.push("frontend/public/uploads");
+    } catch {
+      // no uploads directory yet
+    }
+    await execFileAsync("git", ["add", ...pathsToStage], { cwd: REPO_ROOT });
     try {
       await execFileAsync("git", ["commit", "-m", commitMsg], { cwd: REPO_ROOT });
       gitCommitted = true;
@@ -368,7 +371,7 @@ export async function saveSiteConfigAndSync({ config, githubToken }) {
       gitCommitted = true;
     }
     try {
-      await execFileAsync("git", ["push", "origin", "main"], { cwd: REPO_ROOT, timeout: 15000 });
+      await execFileAsync("git", ["push", "origin", "main"], { cwd: REPO_ROOT, timeout: 4500 });
       githubPushed = true;
       githubMessage = "Saved locally, committed, and pushed to GitHub!";
     } catch (pushErr) {

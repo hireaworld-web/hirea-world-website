@@ -270,3 +270,4 @@ export function useEditor() {
   if (!ctx) throw new Error("useEditor must be used inside EditorProvider");
   return ctx;
 }
+

@@ -30,11 +30,21 @@ export default function Footer() {
   };
 
   return (
-    <footer className="site-footer">
+    <footer
+      className="site-footer"
+      style={isEditMode ? { paddingBottom: 112 } : undefined}
+    >
       <div className="editorial-container">
         <div className="footer-grid">
           <div>
-            <div className="brand-mark" style={{ alignItems: "flex-start", textAlign: "left" }}>
+            <div
+              className="brand-mark"
+              style={{
+                alignItems: "flex-start",
+                textAlign: "left",
+                gap: isEditMode ? 8 : undefined,
+              }}
+            >
               {siteConfig?.theme?.logoMode === "image" && siteConfig?.theme?.logoImage ? (
                 <img
                   src={siteConfig.theme.logoImage}
@@ -89,7 +99,10 @@ export default function Footer() {
             </p>
             <form onSubmit={handleSubmit} style={{ display: "flex", borderBottom: "1px solid var(--text-primary)" }}>
               <input
+                id="footer-newsletter-email"
+                name="newsletterEmail"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

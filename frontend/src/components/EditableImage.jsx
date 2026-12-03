@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ImagePlus, Link as LinkIcon, Upload, X } from "lucide-react";
 import { getValueAtPath, useEditor } from "./EditorContext";
 
@@ -77,6 +78,166 @@ export default function EditableImage({
       ? { top: "50%", left: "50%", transform: "translate(-50%, -50%)" }
       : { bottom: 14, right: 14 };
 
+  const modalPortal =
+    modalOpen && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 700,
+              backgroundColor: "rgba(20, 12, 5, 0.72)",
+              backdropFilter: "blur(5px)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 20,
+            }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setModalOpen(false);
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                maxWidth: 520,
+                maxHeight: "90vh",
+                overflowY: "auto",
+                backgroundColor: "var(--bg-ivory)",
+                border: "1px solid var(--border-sand)",
+                padding: 28,
+                color: "var(--text-primary)",
+                boxShadow: "0 28px 64px rgba(0, 0, 0, 0.35)",
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 18,
+                }}
+              >
+                <h3 style={{ fontSize: 22, fontWeight: 500 }}>Update Image</h3>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => setModalOpen(false)}
+                  aria-label="Close image modal"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <input
+                ref={fileRef}
+                id={`upload-${path}`}
+                name={`upload-${path}`}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                style={{ display: "none" }}
+              />
+              <button
+                type="button"
+                className="btn-espresso"
+                style={{ width: "100%", marginBottom: 18 }}
+                disabled={uploading}
+                onClick={() => fileRef.current?.click()}
+              >
+                <Upload size={14} />
+                {uploading ? "Uploading Image..." : "Upload Image from Device"}
+              </button>
+
+              <form onSubmit={handleApplyUrl} style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+                <div
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    border: "1px solid var(--border-sand)",
+                    backgroundColor: "var(--bg-linen)",
+                    padding: "0 12px",
+                  }}
+                >
+                  <LinkIcon size={14} color="#847566" />
+                  <input
+                    id={`url-${path}`}
+                    name="imageUrl"
+                    type="text"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    placeholder="Or paste image URL..."
+                    style={{
+                      width: "100%",
+                      border: "none",
+                      outline: "none",
+                      background: "transparent",
+                      paddingBlock: 10,
+                      fontSize: 13,
+                    }}
+                  />
+                </div>
+                <button type="submit" className="btn-outline" style={{ padding: "10px 16px" }}>
+                  Apply
+                </button>
+              </form>
+
+              <p
+                style={{
+                  fontSize: 11,
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: "var(--text-muted)",
+                  marginBottom: 10,
+                }}
+              >
+                Or Choose Studio Image
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                {PRESET_IMAGES.map((preset) => (
+                  <button
+                    key={preset.url}
+                    type="button"
+                    onClick={() => {
+                      updateField(path, preset.url);
+                      setModalOpen(false);
+                    }}
+                    style={{
+                      border:
+                        src === preset.url
+                          ? "2px solid var(--accent-gold)"
+                          : "1px solid var(--border-sand)",
+                      padding: 0,
+                      background: "transparent",
+                      overflow: "hidden",
+                      aspectRatio: "4 / 3",
+                    }}
+                    title={preset.label}
+                  >
+                    <img
+                      src={preset.url}
+                      alt={preset.label}
+                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              {error && <p style={{ marginTop: 12, fontSize: 12, color: "#9b2c2c" }}>{error}</p>}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
     <>
       <img {...imgProps} />
@@ -111,148 +272,7 @@ export default function EditableImage({
         <ImagePlus size={14} color="#d0b27a" />
         Change Image
       </button>
-
-      {modalOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 400,
-            backgroundColor: "rgba(20, 12, 5, 0.72)",
-            backdropFilter: "blur(5px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 20,
-          }}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setModalOpen(false);
-          }}
-        >
-          <div
-            style={{
-              width: "100%",
-              maxWidth: 520,
-              backgroundColor: "var(--bg-ivory)",
-              border: "1px solid var(--border-sand)",
-              padding: 28,
-              color: "var(--text-primary)",
-            }}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 18,
-              }}
-            >
-              <h3 style={{ fontSize: 22, fontWeight: 500 }}>Update Image</h3>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setModalOpen(false)}
-                aria-label="Close image modal"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Upload from computer */}
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              style={{ display: "none" }}
-            />
-            <button
-              type="button"
-              className="btn-espresso"
-              style={{ width: "100%", marginBottom: 18 }}
-              disabled={uploading}
-              onClick={() => fileRef.current?.click()}
-            >
-              <Upload size={14} />
-              {uploading ? "Uploading Image..." : "Upload Image from Device"}
-            </button>
-
-            {/* Paste Image URL */}
-            <form onSubmit={handleApplyUrl} style={{ display: "flex", gap: 8, marginBottom: 18 }}>
-              <div
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  border: "1px solid var(--border-sand)",
-                  backgroundColor: "var(--bg-linen)",
-                  padding: "0 12px",
-                }}
-              >
-                <LinkIcon size={14} color="#847566" />
-                <input
-                  type="text"
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(e.target.value)}
-                  placeholder="Or paste image URL..."
-                  style={{
-                    width: "100%",
-                    border: "none",
-                    outline: "none",
-                    background: "transparent",
-                    paddingBlock: 10,
-                    fontSize: 13,
-                  }}
-                />
-              </div>
-              <button type="submit" className="btn-outline" style={{ padding: "10px 16px" }}>
-                Apply
-              </button>
-            </form>
-
-            {/* Studio Presets */}
-            <p style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: 10 }}>
-              Or Choose Studio Image
-            </p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-              {PRESET_IMAGES.map((preset) => (
-                <button
-                  key={preset.url}
-                  type="button"
-                  onClick={() => {
-                    updateField(path, preset.url);
-                    setModalOpen(false);
-                  }}
-                  style={{
-                    border:
-                      src === preset.url ? "2px solid var(--accent-gold)" : "1px solid var(--border-sand)",
-                    padding: 0,
-                    background: "transparent",
-                    overflow: "hidden",
-                    aspectRatio: "4 / 3",
-                  }}
-                  title={preset.label}
-                >
-                  <img
-                    src={preset.url}
-                    alt={preset.label}
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                </button>
-              ))}
-            </div>
-
-            {error && <p style={{ marginTop: 12, fontSize: 12, color: "#9b2c2c" }}>{error}</p>}
-          </div>
-        </div>
-      )}
+      {modalPortal}
     </>
   );
 }

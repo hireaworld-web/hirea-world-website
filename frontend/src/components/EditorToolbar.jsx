@@ -136,7 +136,10 @@ export default function EditorToolbar() {
 
             <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <input
+                id="hirea-editor-unlock"
+                name="hirea-editor-unlock"
                 type="password"
+                autoComplete="new-password"
                 autoFocus
                 required
                 value={password}
@@ -235,6 +238,8 @@ export default function EditorToolbar() {
             <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
               <Type size={14} color="#d0b27a" />
               <select
+                id="editor-font-family"
+                name="fontFamily"
                 value={siteConfig?.theme?.fontFamily || "Montserrat"}
                 onChange={(e) => updateField("theme.fontFamily", e.target.value)}
                 aria-label="Website Font Family"
@@ -291,6 +296,8 @@ export default function EditorToolbar() {
               }}
             >
               <input
+                id="editor-auto-sync"
+                name="autoSync"
                 type="checkbox"
                 checked={autoSave}
                 onChange={(e) => setAutoSave(e.target.checked)}
@@ -579,3 +586,4 @@ const toolbarBtnStyle = {
   fontSize: 11.5,
   cursor: "pointer",
 };
+

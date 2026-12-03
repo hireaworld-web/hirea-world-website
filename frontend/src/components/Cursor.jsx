@@ -3,28 +3,26 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { initCursor } from "@/lib/cursor";
+import { useEditor } from "./EditorContext";
 
 export default function Cursor() {
   const pathname = usePathname();
+  const { isEditMode } = useEditor();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      const cleanup = initCursor();
-      return cleanup;
-    }, 80);
-
+    if (isEditMode) return () => {};
     let cleanupFn = null;
-    const init = () => {
+    const raf = requestAnimationFrame(() => {
       cleanupFn = initCursor();
-    };
-    const raf = requestAnimationFrame(init);
-    clearTimeout(timer);
+    });
 
     return () => {
       cancelAnimationFrame(raf);
       if (typeof cleanupFn === "function") cleanupFn();
     };
-  }, [pathname]);
+  }, [pathname, isEditMode]);
+
+  if (isEditMode) return null;
 
   return (
     <>

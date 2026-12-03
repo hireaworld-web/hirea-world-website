@@ -39,64 +39,63 @@ export default function EditableText({
 
   if (editing) {
     const sharedEditStyle = {
-      ...style,
       width: "100%",
-      minWidth: 140,
+      minWidth: 120,
       background: "rgba(250, 248, 245, 0.96)",
       color: "#2c221a",
-      border: "2px solid #b5945b",
+      border: "1.5px solid #b5945b",
       borderRadius: 4,
-      padding: "6px 10px",
+      padding: "4px 8px",
       outline: "none",
-      fontFamily: "inherit",
-      fontSize: "inherit",
-      fontWeight: "inherit",
-      lineHeight: "inherit",
+      font: "inherit",
       letterSpacing: "inherit",
       textAlign: "inherit",
+      display: "block",
     };
 
-    if (multiline) {
-      return (
-        <textarea
-          autoFocus
-          rows={Math.min(8, Math.max(2, draft.split("\n").length + 1))}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setDraft(String(value));
-              setEditing(false);
-            }
-          }}
-          onClick={(e) => e.stopPropagation()}
-          className={className}
-          style={sharedEditStyle}
-        />
-      );
-    }
-
     return (
-      <input
-        type="text"
-        autoFocus
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            commit();
-          } else if (e.key === "Escape") {
-            setDraft(String(value));
-            setEditing(false);
-          }
-        }}
-        onClick={(e) => e.stopPropagation()}
-        className={className}
-        style={sharedEditStyle}
-      />
+      <Tag className={className} style={style}>
+        {multiline ? (
+          <textarea
+            id={`edit-${path}`}
+            name={path}
+            autoFocus
+            rows={Math.min(8, Math.max(2, draft.split("\n").length))}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setDraft(String(value));
+                setEditing(false);
+              }
+            }}
+            onClick={(e) => e.stopPropagation()}
+            style={sharedEditStyle}
+          />
+        ) : (
+          <input
+            id={`edit-${path}`}
+            name={path}
+            type="text"
+            autoFocus
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commit();
+              } else if (e.key === "Escape") {
+                setDraft(String(value));
+                setEditing(false);
+              }
+            }}
+            onClick={(e) => e.stopPropagation()}
+            style={sharedEditStyle}
+          />
+        )}
+      </Tag>
     );
   }
 
@@ -111,22 +110,21 @@ export default function EditableText({
       title="Click to edit text"
       style={{
         ...style,
-        outline: "1.5px dashed rgba(181, 148, 91, 0.72)",
-        outlineOffset: 4,
+        outline: "1px dashed rgba(181, 148, 91, 0.65)",
+        outlineOffset: 2,
         borderRadius: 3,
-        position: "relative",
         cursor: "text",
       }}
     >
       {value}
       <Pencil
-        size={12}
+        size={11}
         style={{
           display: "inline-block",
-          marginLeft: 8,
+          marginLeft: 6,
           verticalAlign: "middle",
           color: "#b5945b",
-          opacity: 0.9,
+          opacity: 0.85,
         }}
       />
     </Tag>
