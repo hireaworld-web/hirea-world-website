@@ -4,8 +4,8 @@
   "subtitle": "Wearable Architecture.",
   "theme": {
     "fontFamily": "Montserrat",
-    "logoMode": "text",
-    "logoImage": ""
+    "logoMode": "image",
+    "logoImage": "/uploads/logo-1796306079972.png"
   },
   "footer": {
     "tagline": "Contemporary Indian womenswear exploring the intersection of handloom, architecture, and modern sculptural form.",
