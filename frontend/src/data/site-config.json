@@ -1,0 +1,109 @@
+{
+  "brand": "hiréa",
+  "tagline": "WORLD",
+  "subtitle": "Wearable Architecture.",
+  "theme": {
+    "fontFamily": "Montserrat",
+    "logoMode": "text",
+    "logoImage": ""
+  },
+  "footer": {
+    "tagline": "Contemporary Indian womenswear exploring the intersection of handloom, architecture, and modern sculptural form.",
+    "copyright": "hiréa WORLD. Wearable Architecture.",
+    "subtext": "Handwoven in India · Designed for Contemporary Form"
+  },
+  "hero": {
+    "eyebrow": "HIRÉA WORLD",
+    "headline": "Beyond Tradition.\nInto Form.",
+    "subheadline": "Wearable Architecture.",
+    "description": "hiréa is a contemporary Indian womenswear label exploring the intersection of handloom, architecture and modern form.\nRooted in Indian craftsmanship, it transforms handwoven textiles into sculptural garments defined by proportion, structure and thoughtful construction.",
+    "ctaLabel": "EXPLORE THE COLLECTION",
+    "ctaHref": "/collection",
+    "slides": [
+      {
+        "id": "slide-1",
+        "eyebrow": "HIRÉA WORLD",
+        "headline": "Beyond Tradition.\nInto Form.",
+        "subheadline": "Wearable Architecture.",
+        "description": "hiréa is a contemporary Indian womenswear label exploring the intersection of handloom, architecture and modern form. Rooted in Indian craftsmanship, it transforms handwoven textiles into sculptural garments defined by proportion, structure and thoughtful construction.",
+        "image": "/images/hero-banner.jpg"
+      },
+      {
+        "id": "slide-2",
+        "eyebrow": "THE ATELIER",
+        "headline": "Sculpted in\nHandwoven Silk.",
+        "subheadline": "Proportion & Presence.",
+        "description": "Every fold, seam, and volume is engineered to drape naturally around the body while holding an intentional architectural silhouette.",
+        "image": "/images/boutique-atelier.jpg"
+      },
+      {
+        "id": "slide-3",
+        "eyebrow": "HERITAGE CRAFT",
+        "headline": "Honest Looms.\nModern Lines.",
+        "subheadline": "Tactile Minimalism.",
+        "description": "Created alongside master weavers across India, translating generational handloom techniques into quiet, enduring contemporary forms.",
+        "image": "/images/textile-banner.jpg"
+      }
+    ]
+  },
+  "about": {
+    "title": "Wearable\nArchitecture.",
+    "paragraphs": [
+      "hiréa is a contemporary Indian womenswear label that reimagines traditional handloom through the language of architecture.",
+      "Rooted in Indian craftsmanship and guided by modern design, we create garments that explore structure, proportion, and form."
+    ],
+    "founderImage": "/images/founder-studio.png"
+  },
+  "atelierImage": "/images/boutique-atelier.jpg",
+  "waySection": {
+    "eyebrow": "OUR PHILOSOPHY",
+    "title": "The HIRÉA Way",
+    "pillars": [
+      {
+        "id": "philosophy",
+        "title": "Our Philosophy",
+        "lead": "We believe clothing can be an expression of form, not merely function.",
+        "description": "Inspired by architectural principles, our design philosophy embraces sculptural silhouettes, thoughtful construction, and understated detailing. Every fold, seam, and proportion is intentional.",
+        "image": "/images/philosophy-drape.jpg"
+      },
+      {
+        "id": "craft",
+        "title": "Our Craft",
+        "lead": "At the heart of hiréa lies a deep appreciation for Indian handloom.",
+        "description": "We celebrate the character of Indian handloom, transforming handwoven textiles into contemporary expressions of everyday luxury. Our focus lies in materiality, craftsmanship and the precision of construction.",
+        "image": "/images/craft-loom.jpg"
+      },
+      {
+        "id": "vision",
+        "title": "Our Vision",
+        "lead": "To create a distinctive design language for Indian handloom.",
+        "description": "To establish a contemporary design language for Indian handloom—one that honours its heritage while exploring new possibilities in form, structure and architectural expression.",
+        "image": "/images/vision-arches.jpg"
+      }
+    ]
+  },
+  "founderNote": {
+    "eyebrow": "A NOTE FROM THE FOUNDER",
+    "paragraphs": [
+      "hiréa was born from a desire to give Indian handloom a new expression—one that moves beyond traditional occasion wear into contemporary, architectural dressing.",
+      "I wanted to create garments that go beyond trends—pieces defined by structure, proportion and a sense of presence. Garments that bring together the soul of handcrafted textiles and the precision of contemporary design.",
+      "For me, hiréa is a celebration of Indian craftsmanship through a contemporary architectural POV."
+    ],
+    "founderName": "Sheetal Bheda",
+    "founderRole": "Founder, hiréa",
+    "image": "/images/founder-studio.png"
+  },
+  "closingBanner": {
+    "brand": "hiréa —",
+    "title": "Wearable Architecture.",
+    "subtitle": "Handwoven. Wearable. Architectural.",
+    "image": "/images/textile-banner.jpg"
+  },
+  "atelierDetails": {
+    "address": "14 Kala Ghoda Courtyard, Fort, Mumbai 400001, India",
+    "email": "atelier@hireaworld.com",
+    "phone": "+91 22 4890 3172",
+    "hours": "Tuesday – Sunday, 11:00 AM – 7:30 PM IST"
+  }
+}
+

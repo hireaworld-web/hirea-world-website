@@ -4,9 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ArrowRight } from "lucide-react";
+import { useEditor } from "./EditorContext";
+import EditableText from "./EditableText";
+import EditableImage from "./EditableImage";
 
-export default function HomeClient({ brand }) {
-  const slides = brand.hero.slides || [];
+export default function HomeClient() {
+  const { siteConfig: brand, isEditMode } = useEditor();
+  const slides = brand.hero?.slides || [];
   const [activeSlide, setActiveSlide] = useState(0);
   const heroCopyRef = useRef(null);
 
@@ -37,42 +41,67 @@ export default function HomeClient({ brand }) {
   }, [activeSlide]);
 
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (slides.length <= 1 || isEditMode) return;
     const interval = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 6500);
     return () => clearInterval(interval);
-  }, [slides.length]);
+  }, [slides.length, isEditMode]);
+
+  const slidePrefix = slides[activeSlide] ? `hero.slides.${activeSlide}` : "hero";
 
   return (
     <div>
       {/* 1. Full-Bleed Editorial Hero Banner */}
       <section className="hero-section" data-cursor-theme="dark">
-        <img
-          src={currentSlide.image}
+        <EditableImage
+          path={`${slidePrefix}.image`}
           alt={currentSlide.headline.replace("\n", " ")}
           className="hero-bg-image"
-          data-scroll
-          data-scroll-speed="-1.2"
+          scrollSpeed={-1.2}
+          buttonPosition="top-right"
         />
         <div className="hero-scrim" />
 
         <div className="editorial-container hero-content-wrap">
           <div className="hero-text-block" ref={heroCopyRef}>
-            <div className="hero-eyebrow">{currentSlide.eyebrow}</div>
-            <h1 className="hero-headline">{currentSlide.headline}</h1>
-            <p className="hero-subheadline">{currentSlide.subheadline}</p>
-            <p className="hero-description">{currentSlide.description}</p>
+            <div className="hero-eyebrow">
+              <EditableText path={`${slidePrefix}.eyebrow`} as="span" />
+            </div>
+            <EditableText
+              path={`${slidePrefix}.headline`}
+              as="h1"
+              className="hero-headline"
+              multiline
+            />
+            <EditableText
+              path={`${slidePrefix}.subheadline`}
+              as="p"
+              className="hero-subheadline"
+            />
+            <EditableText
+              path={`${slidePrefix}.description`}
+              as="p"
+              className="hero-description"
+              multiline
+            />
 
-            <Link
-              href={brand.hero.ctaHref || "/collection"}
-              className="hero-cta-btn"
-              data-cursor-magnetic
-              data-cursor-text="EXPLORE"
-            >
-              <span>{brand.hero.ctaLabel || "EXPLORE THE COLLECTION"}</span>
-              <ArrowRight size={14} />
-            </Link>
+            {isEditMode ? (
+              <div className="hero-cta-btn">
+                <EditableText path="hero.ctaLabel" as="span" />
+                <ArrowRight size={14} />
+              </div>
+            ) : (
+              <Link
+                href={brand.hero.ctaHref || "/collection"}
+                className="hero-cta-btn"
+                data-cursor-magnetic
+                data-cursor-text="EXPLORE"
+              >
+                <span>{brand.hero.ctaLabel || "EXPLORE THE COLLECTION"}</span>
+                <ArrowRight size={14} />
+              </Link>
+            )}
 
             {slides.length > 1 && (
               <div className="hero-dots" role="tablist" aria-label="Hero showcase slides">
@@ -97,20 +126,24 @@ export default function HomeClient({ brand }) {
       <div className="split-feature-wrap">
         <section className="split-feature">
           <div className="split-media" data-cursor-text="ATELIER">
-            <img
-              src={brand.about.founderImage}
+            <EditableImage
+              path="about.founderImage"
               alt="Sheetal Bheda in the hiréa Studio"
-              data-scroll
-              data-scroll-speed="-0.8"
+              scrollSpeed={-0.8}
             />
           </div>
 
           <div className="split-copy" data-gsap-reveal>
-            <h2 className="split-title">{brand.about.title}</h2>
+            <EditableText path="about.title" as="h2" className="split-title" multiline />
             <div className="gold-rule" />
             <div className="split-paragraphs">
-              {brand.about.paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+              {brand.about.paragraphs.map((_paragraph, index) => (
+                <EditableText
+                  key={index}
+                  path={`about.paragraphs.${index}`}
+                  as="p"
+                  multiline
+                />
               ))}
             </div>
           </div>
@@ -120,20 +153,29 @@ export default function HomeClient({ brand }) {
       {/* 3. Framed Boutique / Atelier Showcase */}
       <section className="boutique-showcase">
         <div className="editorial-container">
-          <Link
-            href="/collection"
-            className="boutique-frame"
-            style={{ display: "block" }}
-            data-gsap-reveal
-            data-cursor-text="COLLECTION"
-          >
-            <img
-              src={brand.atelierImage}
-              alt="hiréa Atelier Flagship Boutique"
-              data-scroll
-              data-scroll-speed="-0.7"
-            />
-          </Link>
+          {isEditMode ? (
+            <div className="boutique-frame" style={{ position: "relative" }}>
+              <EditableImage
+                path="atelierImage"
+                alt="hiréa Atelier Flagship Boutique"
+                scrollSpeed={-0.7}
+              />
+            </div>
+          ) : (
+            <Link
+              href="/collection"
+              className="boutique-frame"
+              style={{ display: "block", position: "relative" }}
+              data-gsap-reveal
+              data-cursor-text="COLLECTION"
+            >
+              <EditableImage
+                path="atelierImage"
+                alt="hiréa Atelier Flagship Boutique"
+                scrollSpeed={-0.7}
+              />
+            </Link>
+          )}
         </div>
       </section>
 
@@ -141,7 +183,7 @@ export default function HomeClient({ brand }) {
       <section className="way-section">
         <div className="editorial-container">
           <div className="way-header" data-gsap-reveal>
-            <h2 className="way-title">{brand.waySection.title}</h2>
+            <EditableText path="waySection.title" as="h2" className="way-title" />
           </div>
 
           <div className="way-grid">
@@ -152,17 +194,38 @@ export default function HomeClient({ brand }) {
                 data-gsap-reveal
                 data-gsap-delay={idx * 0.12}
               >
-                <Link
-                  href="/about"
-                  className="way-pillar-img"
-                  style={{ display: "block" }}
-                  data-cursor-text="READ"
-                >
-                  <img src={pillar.image} alt={pillar.title} />
-                </Link>
+                {isEditMode ? (
+                  <div className="way-pillar-img" style={{ position: "relative" }}>
+                    <EditableImage
+                      path={`waySection.pillars.${idx}.image`}
+                      alt={pillar.title}
+                    />
+                  </div>
+                ) : (
+                  <Link
+                    href="/about"
+                    className="way-pillar-img"
+                    style={{ display: "block", position: "relative" }}
+                    data-cursor-text="READ"
+                  >
+                    <EditableImage
+                      path={`waySection.pillars.${idx}.image`}
+                      alt={pillar.title}
+                    />
+                  </Link>
+                )}
                 <div className="way-pillar-rule" />
-                <h3 className="way-pillar-title">{pillar.title}</h3>
-                <p className="way-pillar-text">{pillar.description}</p>
+                <EditableText
+                  path={`waySection.pillars.${idx}.title`}
+                  as="h3"
+                  className="way-pillar-title"
+                />
+                <EditableText
+                  path={`waySection.pillars.${idx}.description`}
+                  as="p"
+                  className="way-pillar-text"
+                  multiline
+                />
               </article>
             ))}
           </div>
@@ -173,23 +236,33 @@ export default function HomeClient({ brand }) {
       <section className="closing-banner-wrap">
         <div className="closing-banner" data-gsap-reveal data-cursor-theme="dark">
           <div className="closing-banner-media">
-            <img
-              src={brand.closingBanner.image}
+            <EditableImage
+              path="closingBanner.image"
               alt="Handwoven handloom texture close-up"
-              data-scroll
-              data-scroll-speed="-0.6"
+              scrollSpeed={-0.6}
             />
           </div>
 
           <div className="closing-banner-copy">
-            <span className="closing-banner-brand">{brand.closingBanner.brand}</span>
-            <h2 className="closing-banner-title">{brand.closingBanner.title}</h2>
+            <EditableText
+              path="closingBanner.brand"
+              as="span"
+              className="closing-banner-brand"
+            />
+            <EditableText
+              path="closingBanner.title"
+              as="h2"
+              className="closing-banner-title"
+            />
             <div className="closing-banner-rule" />
-            <p className="closing-banner-sub">{brand.closingBanner.subtitle}</p>
+            <EditableText
+              path="closingBanner.subtitle"
+              as="p"
+              className="closing-banner-sub"
+            />
           </div>
         </div>
       </section>
     </div>
   );
 }
-

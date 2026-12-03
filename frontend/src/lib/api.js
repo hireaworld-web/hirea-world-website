@@ -84,3 +84,42 @@ export async function subscribeNewsletter(email) {
   }
   return json;
 }
+
+export async function unlockEditor(password) {
+  const res = await fetch(getUrl("/api/editor/auth"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.error || "Invalid password");
+  }
+  return json;
+}
+
+export async function uploadEditorImage({ password, filename, dataUrl, githubToken }) {
+  const res = await fetch(getUrl("/api/editor/upload"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password, filename, dataUrl, githubToken }),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.error || "Upload failed");
+  }
+  return json;
+}
+
+export async function saveEditorConfig({ password, config, githubToken }) {
+  const res = await fetch(getUrl("/api/editor/save"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password, config, githubToken }),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.error || "Save failed");
+  }
+  return json;
+}

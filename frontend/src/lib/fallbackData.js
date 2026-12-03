@@ -2,6 +2,17 @@ export const FALLBACK_BRAND_CONTENT = {
   brand: "hiréa",
   tagline: "WORLD",
   subtitle: "Wearable Architecture.",
+  theme: {
+    fontFamily: "Montserrat",
+    logoMode: "text",
+    logoImage: "",
+  },
+  footer: {
+    tagline:
+      "Contemporary Indian womenswear exploring the intersection of handloom, architecture, and modern sculptural form.",
+    copyright: "hiréa WORLD. Wearable Architecture.",
+    subtext: "Handwoven in India · Designed for Contemporary Form",
+  },
   hero: {
     eyebrow: "HIRÉA WORLD",
     headline: "Beyond Tradition.\nInto Form.",

@@ -1,10 +1,13 @@
 import { Router } from "express";
 import {
-  BRAND_CONTENT,
   COLLECTION_ITEMS,
   getInquiries,
+  readSiteConfig,
   saveInquiry,
+  saveSiteConfigAndSync,
   saveSubscriber,
+  saveUploadedImage,
+  verifyEditorPassword,
 } from "../data/store.js";
 
 const router = Router();
@@ -19,11 +22,16 @@ router.get("/health", (_req, res) => {
   });
 });
 
-router.get("/brand", (_req, res) => {
-  res.json({
-    ok: true,
-    data: BRAND_CONTENT,
-  });
+router.get("/brand", async (_req, res, next) => {
+  try {
+    const data = await readSiteConfig();
+    res.json({
+      ok: true,
+      data,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.get("/collections", (req, res) => {
@@ -152,6 +160,46 @@ router.post("/newsletter", async (req, res, next) => {
     });
   } catch (error) {
     next(error);
+  }
+});
+
+router.post("/editor/auth", (req, res) => {
+  const { password } = req.body ?? {};
+  if (!verifyEditorPassword(password)) {
+    return res.status(401).json({
+      ok: false,
+      error: "Incorrect password. Please enter the valid editor password.",
+    });
+  }
+  return res.json({ ok: true, message: "Editor mode unlocked." });
+});
+
+router.post("/editor/upload", async (req, res) => {
+  try {
+    const { password, filename, dataUrl, githubToken } = req.body ?? {};
+    if (!verifyEditorPassword(password)) {
+      return res.status(401).json({ ok: false, error: "Unauthorized" });
+    }
+    const result = await saveUploadedImage({ filename, dataUrl, githubToken });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return res.status(400).json({ ok: false, error: err.message || "Upload failed" });
+  }
+});
+
+router.post("/editor/save", async (req, res) => {
+  try {
+    const { password, config, githubToken } = req.body ?? {};
+    if (!verifyEditorPassword(password)) {
+      return res.status(401).json({ ok: false, error: "Unauthorized" });
+    }
+    if (!config || typeof config !== "object") {
+      return res.status(400).json({ ok: false, error: "Invalid site config payload" });
+    }
+    const result = await saveSiteConfigAndSync({ config, githubToken });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || "Save failed" });
   }
 });
 

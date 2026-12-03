@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Pencil } from "lucide-react";
 import { subscribeNewsletter } from "@/lib/api";
+import { useEditor } from "./EditorContext";
+import EditableText from "./EditableText";
 
 export default function Footer() {
+  const { siteConfig, isEditMode, setLoginModalOpen, exitEditMode } = useEditor();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState({ type: "", message: "" });
   const [loading, setLoading] = useState(false);
@@ -32,10 +35,23 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <div className="brand-mark" style={{ alignItems: "flex-start", textAlign: "left" }}>
-              <span className="brand-mark-title">hiréa</span>
-              <span className="brand-mark-sub">WORLD</span>
+              {siteConfig?.theme?.logoMode === "image" && siteConfig?.theme?.logoImage ? (
+                <img
+                  src={siteConfig.theme.logoImage}
+                  alt={siteConfig.brand || "hiréa"}
+                  style={{ maxHeight: 44, width: "auto", objectFit: "contain" }}
+                />
+              ) : (
+                <>
+                  <EditableText path="brand" as="span" className="brand-mark-title" />
+                  <EditableText path="tagline" as="span" className="brand-mark-sub" />
+                </>
+              )}
             </div>
-            <p
+            <EditableText
+              path="footer.tagline"
+              as="p"
+              multiline
               style={{
                 marginTop: 18,
                 fontSize: 13.5,
@@ -43,10 +59,7 @@ export default function Footer() {
                 color: "var(--text-secondary)",
                 maxWidth: 300,
               }}
-            >
-              Contemporary Indian womenswear exploring the intersection of handloom, architecture,
-              and modern sculptural form.
-            </p>
+            />
           </div>
 
           <div>
@@ -62,10 +75,10 @@ export default function Footer() {
           <div>
             <h4 className="footer-heading">Mumbai Atelier</h4>
             <div className="footer-links">
-              <span>14 Kala Ghoda Courtyard, Fort</span>
-              <span>Mumbai 400001, India</span>
-              <span>atelier@hireaworld.com</span>
-              <span>+91 22 4890 3172</span>
+              <EditableText path="atelierDetails.address" as="span" />
+              <EditableText path="atelierDetails.email" as="span" />
+              <EditableText path="atelierDetails.phone" as="span" />
+              <EditableText path="atelierDetails.hours" as="span" />
             </div>
           </div>
 
@@ -120,11 +133,32 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>&copy; {new Date().getFullYear()} hiréa WORLD. Wearable Architecture.</span>
-          <span>Handwoven in India &middot; Designed for Contemporary Form</span>
+          <span>
+            &copy; {new Date().getFullYear()}{" "}
+            <EditableText path="footer.copyright" as="span" />
+          </span>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
+            <EditableText path="footer.subtext" as="span" />
+            <button
+              type="button"
+              onClick={() => (isEditMode ? exitEditMode() : setLoginModalOpen(true))}
+              className="btn-outline"
+              style={{
+                padding: "6px 14px",
+                fontSize: 11,
+                borderColor: isEditMode ? "var(--accent-gold)" : "var(--border-sand)",
+                backgroundColor: isEditMode ? "var(--bg-espresso)" : "transparent",
+                color: isEditMode ? "#faf6f0" : "var(--text-primary)",
+              }}
+              data-cursor-magnetic
+            >
+              <Pencil size={12} />
+              {isEditMode ? "Exit Edit" : "Edit"}
+            </button>
+          </div>
         </div>
       </div>
     </footer>
   );
 }
-

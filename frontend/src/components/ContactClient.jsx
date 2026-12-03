@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
 import { submitContactInquiry } from "@/lib/api";
+import { useEditor } from "./EditorContext";
+import EditableText from "./EditableText";
+import EditableImage from "./EditableImage";
 
 const INQUIRY_TYPES = [
   "Private Atelier Appointment",
@@ -12,7 +15,9 @@ const INQUIRY_TYPES = [
   "Stockist & Wholesale Inquiry",
 ];
 
-export default function ContactClient({ atelierDetails, initialSubject = "" }) {
+export default function ContactClient({ initialSubject = "" }) {
+  const { siteConfig } = useEditor();
+  const atelierDetails = siteConfig.atelierDetails;
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -123,25 +128,25 @@ export default function ContactClient({ atelierDetails, initialSubject = "" }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 20, fontSize: 14, lineHeight: 1.7 }}>
                 <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                   <MapPin size={18} color="#d0b27a" style={{ marginTop: 3, flexShrink: 0 }} />
-                  <span>{atelierDetails.address}</span>
+                  <EditableText path="atelierDetails.address" as="span" />
                 </div>
                 <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                   <Mail size={18} color="#d0b27a" style={{ flexShrink: 0 }} />
-                  <span>{atelierDetails.email}</span>
+                  <EditableText path="atelierDetails.email" as="span" />
                 </div>
                 <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                   <Phone size={18} color="#d0b27a" style={{ flexShrink: 0 }} />
-                  <span>{atelierDetails.phone}</span>
+                  <EditableText path="atelierDetails.phone" as="span" />
                 </div>
                 <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                   <Clock size={18} color="#d0b27a" style={{ marginTop: 3, flexShrink: 0 }} />
-                  <span>{atelierDetails.hours}</span>
+                  <EditableText path="atelierDetails.hours" as="span" />
                 </div>
               </div>
 
-              <div style={{ marginTop: 32, overflow: "hidden", aspectRatio: "16 / 10" }}>
-                <img
-                  src="/images/boutique-atelier.jpg"
+              <div style={{ marginTop: 32, overflow: "hidden", aspectRatio: "16 / 10", position: "relative" }}>
+                <EditableImage
+                  path="atelierImage"
                   alt="hiréa Studio Interior"
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />

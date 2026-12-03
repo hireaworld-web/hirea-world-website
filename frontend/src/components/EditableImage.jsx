@@ -1,0 +1,258 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { ImagePlus, Link as LinkIcon, Upload, X } from "lucide-react";
+import { getValueAtPath, useEditor } from "./EditorContext";
+
+const PRESET_IMAGES = [
+  { label: "Hero Sandstone Arch", url: "/images/hero-banner.jpg" },
+  { label: "Founder Studio", url: "/images/founder-studio.png" },
+  { label: "Boutique Atelier", url: "/images/boutique-atelier.jpg" },
+  { label: "Philosophy Drape", url: "/images/philosophy-drape.jpg" },
+  { label: "Craft Loom", url: "/images/craft-loom.jpg" },
+  { label: "Vision Arches", url: "/images/vision-arches.jpg" },
+  { label: "Textile Macro", url: "/images/textile-banner.jpg" },
+];
+
+export default function EditableImage({
+  path,
+  alt,
+  className = "",
+  style = {},
+  scrollSpeed,
+  buttonPosition = "bottom-right",
+  fallback = "",
+}) {
+  const { siteConfig, isEditMode, updateField, uploadImage } = useEditor();
+  const src = getValueAtPath(siteConfig, path) || fallback;
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [urlInput, setUrlInput] = useState(src);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const fileRef = useRef(null);
+
+  const imgProps = {
+    src,
+    alt,
+    className,
+    style,
+    ...(scrollSpeed !== undefined
+      ? { "data-scroll": true, "data-scroll-speed": String(scrollSpeed) }
+      : {}),
+  };
+
+  if (!isEditMode) {
+    return <img {...imgProps} />;
+  }
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const uploadedUrl = await uploadImage(file);
+      updateField(path, uploadedUrl);
+      setUrlInput(uploadedUrl);
+      setModalOpen(false);
+    } catch (err) {
+      setError(err.message || "Failed to upload image");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleApplyUrl = (e) => {
+    e.preventDefault();
+    if (!urlInput.trim()) return;
+    updateField(path, urlInput.trim());
+    setModalOpen(false);
+  };
+
+  const posStyle =
+    buttonPosition === "top-right"
+      ? { top: 14, right: 14 }
+      : buttonPosition === "center"
+      ? { top: "50%", left: "50%", transform: "translate(-50%, -50%)" }
+      : { bottom: 14, right: 14 };
+
+  return (
+    <>
+      <img {...imgProps} />
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setUrlInput(src);
+          setError("");
+          setModalOpen(true);
+        }}
+        style={{
+          position: "absolute",
+          ...posStyle,
+          zIndex: 25,
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 7,
+          padding: "8px 14px",
+          backgroundColor: "rgba(36, 20, 7, 0.9)",
+          color: "#faf6f0",
+          border: "1px solid #b5945b",
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: "0.12em",
+          textTransform: "uppercase",
+          cursor: "pointer",
+          boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
+        }}
+      >
+        <ImagePlus size={14} color="#d0b27a" />
+        Change Image
+      </button>
+
+      {modalOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 400,
+            backgroundColor: "rgba(20, 12, 5, 0.72)",
+            backdropFilter: "blur(5px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+          }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setModalOpen(false);
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: 520,
+              backgroundColor: "var(--bg-ivory)",
+              border: "1px solid var(--border-sand)",
+              padding: 28,
+              color: "var(--text-primary)",
+            }}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 18,
+              }}
+            >
+              <h3 style={{ fontSize: 22, fontWeight: 500 }}>Update Image</h3>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setModalOpen(false)}
+                aria-label="Close image modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Upload from computer */}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              style={{ display: "none" }}
+            />
+            <button
+              type="button"
+              className="btn-espresso"
+              style={{ width: "100%", marginBottom: 18 }}
+              disabled={uploading}
+              onClick={() => fileRef.current?.click()}
+            >
+              <Upload size={14} />
+              {uploading ? "Uploading Image..." : "Upload Image from Device"}
+            </button>
+
+            {/* Paste Image URL */}
+            <form onSubmit={handleApplyUrl} style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+              <div
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  border: "1px solid var(--border-sand)",
+                  backgroundColor: "var(--bg-linen)",
+                  padding: "0 12px",
+                }}
+              >
+                <LinkIcon size={14} color="#847566" />
+                <input
+                  type="text"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  placeholder="Or paste image URL..."
+                  style={{
+                    width: "100%",
+                    border: "none",
+                    outline: "none",
+                    background: "transparent",
+                    paddingBlock: 10,
+                    fontSize: 13,
+                  }}
+                />
+              </div>
+              <button type="submit" className="btn-outline" style={{ padding: "10px 16px" }}>
+                Apply
+              </button>
+            </form>
+
+            {/* Studio Presets */}
+            <p style={{ fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: 10 }}>
+              Or Choose Studio Image
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+              {PRESET_IMAGES.map((preset) => (
+                <button
+                  key={preset.url}
+                  type="button"
+                  onClick={() => {
+                    updateField(path, preset.url);
+                    setModalOpen(false);
+                  }}
+                  style={{
+                    border:
+                      src === preset.url ? "2px solid var(--accent-gold)" : "1px solid var(--border-sand)",
+                    padding: 0,
+                    background: "transparent",
+                    overflow: "hidden",
+                    aspectRatio: "4 / 3",
+                  }}
+                  title={preset.label}
+                >
+                  <img
+                    src={preset.url}
+                    alt={preset.label}
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                </button>
+              ))}
+            </div>
+
+            {error && <p style={{ marginTop: 12, fontSize: 12, color: "#9b2c2c" }}>{error}</p>}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

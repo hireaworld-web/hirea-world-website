@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bookmark, Menu, Search, ShoppingBag, User, X, Trash2 } from "lucide-react";
 import { useApp } from "./AppContext";
+import { useEditor } from "./EditorContext";
+import EditableText from "./EditableText";
 import { fetchCollections } from "@/lib/api";
 
 const NAV_ITEMS = [
@@ -17,6 +19,7 @@ export default function Header() {
   const pathname = usePathname();
   const { bag, wishlist, bagOpen, setBagOpen, searchOpen, setSearchOpen, removeFromBag } =
     useApp();
+  const { siteConfig } = useEditor();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [comingSoonFeature, setComingSoonFeature] = useState(null);
   const [query, setQuery] = useState("");
@@ -82,8 +85,18 @@ export default function Header() {
           </div>
 
           <Link href="/" className="brand-mark" aria-label="hiréa WORLD Home">
-            <span className="brand-mark-title">hiréa</span>
-            <span className="brand-mark-sub">WORLD</span>
+            {siteConfig?.theme?.logoMode === "image" && siteConfig?.theme?.logoImage ? (
+              <img
+                src={siteConfig.theme.logoImage}
+                alt={siteConfig.brand || "hiréa"}
+                style={{ maxHeight: 46, width: "auto", objectFit: "contain" }}
+              />
+            ) : (
+              <>
+                <EditableText path="brand" as="span" className="brand-mark-title" />
+                <EditableText path="tagline" as="span" className="brand-mark-sub" />
+              </>
+            )}
           </Link>
 
           <div className="header-actions">

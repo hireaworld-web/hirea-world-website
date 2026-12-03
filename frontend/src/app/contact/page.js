@@ -1,4 +1,3 @@
-import { fetchBrandContent } from "@/lib/api";
 import ContactClient from "@/components/ContactClient";
 
 export const dynamic = "force-dynamic";
@@ -10,10 +9,8 @@ export const metadata = {
 };
 
 export default async function ContactPage({ searchParams }) {
-  const brand = await fetchBrandContent();
   const params = await searchParams;
   const subject = typeof params?.subject === "string" ? params.subject : "";
 
-  return <ContactClient atelierDetails={brand.atelierDetails} initialSubject={subject} />;
+  return <ContactClient initialSubject={subject} />;
 }
-
