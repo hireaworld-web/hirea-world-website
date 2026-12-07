@@ -1,11 +1,15 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const monorepoRoot = path.join(__dirname, "../");
+const hasMonorepoParent = fs.existsSync(path.join(monorepoRoot, "backend", "package.json"));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  outputFileTracingRoot: process.env.VERCEL ? __dirname : path.join(__dirname, "../"),
+  outputFileTracingRoot:
+    process.env.VERCEL || !hasMonorepoParent ? __dirname : monorepoRoot,
   images: {
     unoptimized: true,
   },

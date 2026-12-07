@@ -1,3 +1,4 @@
+import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -16,7 +17,9 @@ const MIME_MAP = {
 function resolveUploadFile(filename) {
   const safe = path.basename(String(filename || ""));
   const cwd = process.cwd();
-  const frontendDir = cwd.endsWith(`${path.sep}frontend`) ? cwd : path.join(cwd, "frontend");
+  const frontendDir = fsSync.existsSync(path.join(cwd, "frontend", "public"))
+    ? path.join(cwd, "frontend")
+    : cwd;
   return path.join(frontendDir, "public", "uploads", safe);
 }
 
@@ -37,3 +40,4 @@ export async function GET(_request, { params }) {
     return NextResponse.json({ ok: false, error: "Image not found" }, { status: 404 });
   }
 }
+

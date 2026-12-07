@@ -1,3 +1,4 @@
+import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -10,25 +11,35 @@ const REPO_OWNER = "hireaworld-web";
 const REPO_NAME = "hirea-world-website";
 const REPO_BRANCH = "main";
 
-function resolveRepoRoot() {
+function resolveFrontendDir() {
   const cwd = process.cwd();
-  if (cwd.endsWith(`${path.sep}frontend`)) {
-    return path.resolve(cwd, "..");
+  if (fsSync.existsSync(path.join(cwd, "src", "data", "site-config.json")) || fsSync.existsSync(path.join(cwd, "package.json"))) {
+    if (fsSync.existsSync(path.join(cwd, "frontend", "package.json"))) {
+      return path.join(cwd, "frontend");
+    }
+    return cwd;
   }
-  return cwd;
+  return path.join(cwd, "frontend");
+}
+
+function resolveRepoRoot() {
+  const frontendDir = resolveFrontendDir();
+  const parent = path.resolve(frontendDir, "..");
+  if (fsSync.existsSync(path.join(parent, ".git"))) {
+    return parent;
+  }
+  return frontendDir;
 }
 
 export function getSiteConfigPath() {
-  const repoRoot = resolveRepoRoot();
   if (process.env.VERCEL) {
     return path.join("/tmp", "hirea-site-config.json");
   }
-  return path.join(repoRoot, "frontend", "src", "data", "site-config.json");
+  return path.join(resolveFrontendDir(), "src", "data", "site-config.json");
 }
 
 export function getBundledSiteConfigPath() {
-  const repoRoot = resolveRepoRoot();
-  return path.join(repoRoot, "frontend", "src", "data", "site-config.json");
+  return path.join(resolveFrontendDir(), "src", "data", "site-config.json");
 }
 
 export async function readSiteConfig() {
@@ -109,8 +120,7 @@ export async function saveUploadedImage({ filename, dataUrl, githubToken }) {
   const token = (githubToken || process.env.GITHUB_TOKEN || "").trim();
 
   if (!process.env.VERCEL) {
-    const repoRoot = resolveRepoRoot();
-    const uploadDir = path.join(repoRoot, "frontend", "public", "uploads");
+    const uploadDir = path.join(resolveFrontendDir(), "public", "uploads");
     await fs.mkdir(uploadDir, { recursive: true });
     await fs.writeFile(path.join(uploadDir, finalName), buffer);
   }
