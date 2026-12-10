@@ -61,6 +61,7 @@ export default function EditableImage({
       setError(err.message || "Failed to upload image");
     } finally {
       setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
   };
 
@@ -94,7 +95,6 @@ export default function EditableImage({
               padding: 20,
             }}
             onClick={(e) => {
-              e.preventDefault();
               e.stopPropagation();
               setModalOpen(false);
             }}
@@ -111,10 +111,7 @@ export default function EditableImage({
                 color: "var(--text-primary)",
                 boxShadow: "0 28px 64px rgba(0, 0, 0, 0.35)",
               }}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
+              onClick={(e) => e.stopPropagation()}
             >
               <div
                 style={{
@@ -135,25 +132,37 @@ export default function EditableImage({
                 </button>
               </div>
 
-              <input
-                ref={fileRef}
-                id={`upload-${path}`}
-                name={`upload-${path}`}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                style={{ display: "none" }}
-              />
-              <button
-                type="button"
+              <label
+                htmlFor={`upload-${path}`}
                 className="btn-espresso"
-                style={{ width: "100%", marginBottom: 18 }}
-                disabled={uploading}
-                onClick={() => fileRef.current?.click()}
+                style={{
+                  position: "relative",
+                  width: "100%",
+                  marginBottom: 18,
+                  cursor: uploading ? "wait" : "pointer",
+                  opacity: uploading ? 0.7 : 1,
+                }}
               >
                 <Upload size={14} />
-                {uploading ? "Uploading Image..." : "Upload Image from Device"}
-              </button>
+                {uploading ? "Uploading Image..." : "Choose Photo from PC / Device"}
+                <input
+                  ref={fileRef}
+                  id={`upload-${path}`}
+                  name={`upload-${path}`}
+                  type="file"
+                  accept="image/*"
+                  disabled={uploading}
+                  onChange={handleFileChange}
+                  style={{
+                    position: "absolute",
+                    width: 1,
+                    height: 1,
+                    opacity: 0,
+                    overflow: "hidden",
+                    pointerEvents: "none",
+                  }}
+                />
+              </label>
 
               <form onSubmit={handleApplyUrl} style={{ display: "flex", gap: 8, marginBottom: 18 }}>
                 <div

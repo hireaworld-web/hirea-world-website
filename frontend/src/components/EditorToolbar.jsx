@@ -74,8 +74,11 @@ export default function EditorToolbar() {
       const url = await uploadImage(file);
       updateField("theme.logoImage", url);
       updateField("theme.logoMode", "image");
+    } catch (err) {
+      window.alert(err.message || "Logo upload failed");
     } finally {
       setLogoUploading(false);
+      if (logoFileRef.current) logoFileRef.current.value = "";
     }
   };
 
@@ -421,22 +424,35 @@ export default function EditorToolbar() {
 
             {siteConfig?.theme?.logoMode === "image" ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <label
+                htmlFor="logo-upload-input"
+                className="btn-espresso"
+                style={{
+                  position: "relative",
+                  cursor: logoUploading ? "wait" : "pointer",
+                  opacity: logoUploading ? 0.7 : 1,
+                }}
+              >
+                <Upload size={14} />
+                {logoUploading ? "Uploading Logo..." : "Upload Logo Image"}
                 <input
                   ref={logoFileRef}
+                  id="logo-upload-input"
+                  name="logoUpload"
                   type="file"
                   accept="image/*"
-                  onChange={handleLogoUpload}
-                  style={{ display: "none" }}
-                />
-                <button
-                  type="button"
-                  className="btn-espresso"
                   disabled={logoUploading}
-                  onClick={() => logoFileRef.current?.click()}
-                >
-                  <Upload size={14} />
-                  {logoUploading ? "Uploading Logo..." : "Upload Logo Image"}
-                </button>
+                  onChange={handleLogoUpload}
+                  style={{
+                    position: "absolute",
+                    width: 1,
+                    height: 1,
+                    opacity: 0,
+                    overflow: "hidden",
+                    pointerEvents: "none",
+                  }}
+                />
+              </label>
                 <input
                   type="text"
                   value={siteConfig?.theme?.logoImage || ""}
