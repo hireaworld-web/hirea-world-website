@@ -7,7 +7,7 @@ import { Bookmark, Menu, Search, ShoppingBag, User, X, Trash2 } from "lucide-rea
 import { useApp } from "./AppContext";
 import { useEditor } from "./EditorContext";
 import EditableText from "./EditableText";
-import { fetchCollections } from "@/lib/api";
+import { filterCollection, getCollectionItems } from "@/lib/collection";
 
 const NAV_ITEMS = [
   { label: "Shop", href: "/collection" },
@@ -27,24 +27,23 @@ export default function Header() {
   const [searching, setSearching] = useState(false);
 
   const totalBagCount = bag.reduce((sum, item) => sum + item.qty, 0);
-  const totalBagPrice = bag.reduce((sum, item) => sum + item.priceInr * item.qty, 0);
+  const totalBagPrice = bag.reduce((sum, item) => sum + Number(item.priceInr || 0) * item.qty, 0);
 
   useEffect(() => {
     if (!searchOpen) return;
     let active = true;
     setSearching(true);
-    const timer = setTimeout(async () => {
-      const res = await fetchCollections({ search: query });
+    const timer = setTimeout(() => {
       if (active) {
-        setResults(res.items);
+        setResults(filterCollection(getCollectionItems(siteConfig), { search: query }));
         setSearching(false);
       }
-    }, 180);
+    }, 120);
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [query, searchOpen]);
+  }, [query, searchOpen, siteConfig]);
 
   return (
     <>
@@ -323,7 +322,7 @@ export default function Header() {
                         {item.name}
                       </span>
                       <span style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>
-                        ₹{item.priceInr.toLocaleString("en-IN")}
+                        ₹{Number(item.priceInr || 0).toLocaleString("en-IN")}
                       </span>
                     </div>
                   </Link>
@@ -427,7 +426,7 @@ export default function Header() {
                           {item.name}
                         </p>
                         <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
-                          Qty: {item.qty} &middot; ₹{item.priceInr.toLocaleString("en-IN")}
+                          Qty: {item.qty} &middot; ₹{Number(item.priceInr || 0).toLocaleString("en-IN")}
                         </p>
                       </div>
                       <button

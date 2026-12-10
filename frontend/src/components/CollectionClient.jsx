@@ -1,37 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { Bookmark, Search, ShoppingBag, X } from "lucide-react";
-import { fetchCollections } from "@/lib/api";
+import { Bookmark, Plus, Search, ShoppingBag, Trash2, X } from "lucide-react";
 import { useApp } from "./AppContext";
+import { useEditor } from "./EditorContext";
+import EditableText from "./EditableText";
+import EditableImage from "./EditableImage";
+import { filterCollection, getCollectionCategories, getCollectionItems } from "@/lib/collection";
 
-export default function CollectionClient({ initialItems, initialCategories }) {
-  const [items, setItems] = useState(initialItems);
-  const [categories] = useState(initialCategories);
+const formatPrice = (v) => `₹${Number(v || 0).toLocaleString("en-IN")}`;
+
+export default function CollectionClient() {
+  const { siteConfig, isEditMode, updateField } = useEditor();
+  const allItems = getCollectionItems(siteConfig);
+  const categories = getCollectionCategories(allItems);
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(false);
   const [selectedPiece, setSelectedPiece] = useState(null);
 
   const { addToBag, toggleWishlist, wishlist } = useApp();
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    const timer = setTimeout(async () => {
-      const res = await fetchCollections({ category: activeCategory, search });
-      if (active) {
-        setItems(res.items);
-        setLoading(false);
-      }
-    }, 150);
+  const items = filterCollection(allItems, { category: activeCategory, search });
 
-    return () => {
-      active = false;
-      clearTimeout(timer);
+  const addPiece = () => {
+    const stamp = Date.now();
+    const newPiece = {
+      id: `p-${stamp}`,
+      slug: `piece-${stamp}`,
+      name: "New Piece",
+      category: allItems[0]?.category || "Outerwear",
+      fabric: "Handwoven Fabric",
+      origin: "Weaving Cluster",
+      priceInr: 0,
+      description: "Describe this piece...",
+      silhouette: "Silhouette details",
+      image: "/images/textile-banner.jpg",
+      featured: false,
     };
-  }, [activeCategory, search]);
+    updateField("collection", [...allItems, newPiece]);
+    setActiveCategory("All");
+    setSearch("");
+  };
+
+  const removePiece = (id) => {
+    if (!window.confirm("Remove this piece from the collection?")) return;
+    updateField("collection", allItems.filter((p) => p.id !== id));
+  };
 
   return (
     <section style={{ paddingBlock: "clamp(48px, 6vw, 84px)", backgroundColor: "var(--bg-ivory)" }}>
@@ -50,12 +65,20 @@ export default function CollectionClient({ initialItems, initialCategories }) {
           }}
         >
           <div data-gsap-reveal>
-            <div className="way-eyebrow" style={{ marginBottom: 10 }}>
-              WEARABLE ARCHITECTURE
-            </div>
-            <h1 className="font-serif" style={{ fontSize: "clamp(38px, 4.5vw, 58px)", fontWeight: 500 }}>
-              The Collection
-            </h1>
+            <EditableText
+              path="collectionPage.eyebrow"
+              fallback="WEARABLE ARCHITECTURE"
+              as="div"
+              className="way-eyebrow"
+              style={{ marginBottom: 10 }}
+            />
+            <EditableText
+              path="collectionPage.title"
+              fallback="The Collection"
+              as="h1"
+              className="font-serif"
+              style={{ fontSize: "clamp(38px, 4.5vw, 58px)", fontWeight: 500 }}
+            />
           </div>
 
           {/* Search & Category Filters */}
@@ -103,14 +126,15 @@ export default function CollectionClient({ initialItems, initialCategories }) {
               {cat}
             </button>
           ))}
+          {isEditMode && (
+            <button type="button" className="btn-espresso" onClick={addPiece}>
+              <Plus size={14} /> Add New Piece
+            </button>
+          )}
         </div>
 
         {/* Grid */}
-        {loading ? (
-          <p style={{ fontSize: 14, color: "var(--text-muted)", paddingBlock: 40 }}>
-            Loading curated handloom pieces...
-          </p>
-        ) : items.length === 0 ? (
+        {items.length === 0 ? (
           <div style={{ paddingBlock: 56, textAlign: "center" }}>
             <p className="font-serif" style={{ fontSize: 28, marginBottom: 10 }}>
               No pieces matched your filter.
@@ -136,6 +160,8 @@ export default function CollectionClient({ initialItems, initialCategories }) {
           >
             {items.map((item) => {
               const saved = wishlist.some((w) => w.id === item.id);
+              const idx = allItems.indexOf(item);
+              const base = `collection.${idx}`;
               return (
                 <article
                   key={item.id}
@@ -154,12 +180,13 @@ export default function CollectionClient({ initialItems, initialCategories }) {
                       overflow: "hidden",
                       backgroundColor: "#e8dfd2",
                     }}
-                    data-cursor-text="INSPECT"
-                    onClick={() => setSelectedPiece(item)}
+                    data-cursor-text={isEditMode ? undefined : "INSPECT"}
+                    onClick={() => !isEditMode && setSelectedPiece(item)}
                   >
-                    <img
-                      src={item.image}
+                    <EditableImage
+                      path={`${base}.image`}
                       alt={item.name}
+                      buttonPosition="center"
                       style={{
                         width: "100%",
                         height: "100%",
@@ -167,6 +194,33 @@ export default function CollectionClient({ initialItems, initialCategories }) {
                         transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
                     />
+                    {isEditMode && (
+                      <button
+                        type="button"
+                        aria-label="Remove piece"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removePiece(item.id);
+                        }}
+                        style={{
+                          position: "absolute",
+                          top: 14,
+                          left: 14,
+                          zIndex: 26,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "7px 10px",
+                          fontSize: 11,
+                          backgroundColor: "#9b2c2c",
+                          color: "#fff",
+                          border: "none",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <Trash2 size={13} /> Remove
+                      </button>
+                    )}
                     <button
                       type="button"
                       aria-label="Save piece"
@@ -202,18 +256,22 @@ export default function CollectionClient({ initialItems, initialCategories }) {
                         color: "var(--accent-gold)",
                       }}
                     >
-                      {item.category}
+                      <EditableText path={`${base}.category`} as="span" />
                     </span>
-                    <h2
+                    <EditableText
+                      path={`${base}.name`}
+                      as="h2"
                       className="font-serif"
                       style={{ fontSize: 25, fontWeight: 500, marginTop: 6, marginBottom: 8 }}
-                    >
-                      {item.name}
-                    </h2>
+                    />
                     <p style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 12 }}>
-                      {item.fabric} &middot; {item.origin}
+                      <EditableText path={`${base}.fabric`} as="span" /> &middot;{" "}
+                      <EditableText path={`${base}.origin`} as="span" />
                     </p>
-                    <p
+                    <EditableText
+                      path={`${base}.description`}
+                      as="p"
+                      multiline
                       style={{
                         fontSize: 13.5,
                         lineHeight: 1.65,
@@ -221,9 +279,7 @@ export default function CollectionClient({ initialItems, initialCategories }) {
                         marginBottom: 20,
                         flex: 1,
                       }}
-                    >
-                      {item.description}
-                    </p>
+                    />
 
                     <div
                       style={{
@@ -234,9 +290,13 @@ export default function CollectionClient({ initialItems, initialCategories }) {
                         borderTop: "1px solid var(--border-sand)",
                       }}
                     >
-                      <span style={{ fontSize: 15, fontWeight: 500 }}>
-                        ₹{item.priceInr.toLocaleString("en-IN")}
-                      </span>
+                      <EditableText
+                        path={`${base}.priceInr`}
+                        as="span"
+                        numeric
+                        format={formatPrice}
+                        style={{ fontSize: 15, fontWeight: 500 }}
+                      />
                       <button
                         type="button"
                         className="btn-espresso"
@@ -303,13 +363,13 @@ export default function CollectionClient({ initialItems, initialCategories }) {
 
             <div style={{ padding: "36px 32px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
               <span style={{ fontSize: 10.5, letterSpacing: "0.22em", color: "var(--accent-gold)" }}>
-                {selectedPiece.category.toUpperCase()}
+                {String(selectedPiece.category || "").toUpperCase()}
               </span>
               <h3 className="font-serif" style={{ fontSize: 34, marginTop: 8, marginBottom: 10 }}>
                 {selectedPiece.name}
               </h3>
               <p style={{ fontSize: 18, fontWeight: 500, marginBottom: 16 }}>
-                ₹{selectedPiece.priceInr.toLocaleString("en-IN")}
+                {formatPrice(selectedPiece.priceInr)}
               </p>
               <div className="gold-rule" style={{ marginBlock: "0 18px" }} />
               <p style={{ fontSize: 14, lineHeight: 1.75, color: "var(--text-secondary)", marginBottom: 18 }}>

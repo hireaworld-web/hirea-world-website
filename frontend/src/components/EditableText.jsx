@@ -11,6 +11,8 @@ export default function EditableText({
   style = {},
   multiline = false,
   fallback = "",
+  numeric = false,
+  format,
 }) {
   const { siteConfig, isEditMode, updateField } = useEditor();
   const value = getValueAtPath(siteConfig, path) ?? fallback;
@@ -25,7 +27,7 @@ export default function EditableText({
   if (!isEditMode) {
     return (
       <Tag className={className} style={style}>
-        {value}
+        {format ? format(value) : value}
       </Tag>
     );
   }
@@ -33,7 +35,12 @@ export default function EditableText({
   const commit = () => {
     setEditing(false);
     if (draft !== String(value)) {
-      updateField(path, draft);
+      if (numeric) {
+        const n = Number(String(draft).replace(/[^\d.]/g, ""));
+        updateField(path, Number.isFinite(n) ? n : 0);
+      } else {
+        updateField(path, draft);
+      }
     }
   };
 
@@ -116,7 +123,7 @@ export default function EditableText({
         cursor: "text",
       }}
     >
-      {value}
+      {format ? format(value) : value}
       <Pencil
         size={11}
         style={{

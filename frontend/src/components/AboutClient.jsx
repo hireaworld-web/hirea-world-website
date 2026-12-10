@@ -15,9 +15,13 @@ export default function AboutClient() {
       <section style={{ paddingBlock: "clamp(56px, 7vw, 96px)", backgroundColor: "var(--bg-linen)" }}>
         <div className="editorial-container">
           <div style={{ maxWidth: 740 }} data-gsap-reveal>
-            <div className="way-eyebrow" style={{ marginBottom: 14 }}>
-              ABOUT hiréa
-            </div>
+            <EditableText
+              path="aboutPage.eyebrow"
+              fallback="ABOUT hiréa"
+              as="div"
+              className="way-eyebrow"
+              style={{ marginBottom: 14 }}
+            />
             <EditableText
               path="about.title"
               as="h1"
@@ -119,9 +123,13 @@ export default function AboutClient() {
               marginBottom: 12,
             }}
           />
-          <h2 className="split-title" style={{ fontSize: "clamp(32px, 3.6vw, 48px)" }}>
-            Crafted with Presence.
-          </h2>
+          <EditableText
+            path="founderNote.title"
+            fallback="Crafted with Presence."
+            as="h2"
+            className="split-title"
+            style={{ fontSize: "clamp(32px, 3.6vw, 48px)" }}
+          />
           <div className="gold-rule" />
           <div className="split-paragraphs">
             {brand.founderNote.paragraphs.map((_p, i) => (
@@ -150,10 +158,11 @@ export default function AboutClient() {
 
           <div style={{ marginTop: 30, display: "flex", gap: 14, flexWrap: "wrap" }}>
             <Link href="/collection" className="btn-espresso" data-cursor-magnetic>
-              Explore Collection <ArrowRight size={14} />
+              <EditableText path="aboutPage.primaryCta" fallback="Explore Collection" as="span" />{" "}
+              <ArrowRight size={14} />
             </Link>
             <Link href="/contact" className="btn-outline" data-cursor-magnetic>
-              Visit the Atelier
+              <EditableText path="aboutPage.secondaryCta" fallback="Visit the Atelier" as="span" />
             </Link>
           </div>
         </div>

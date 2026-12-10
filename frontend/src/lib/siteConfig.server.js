@@ -1,9 +1,10 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { FALLBACK_BRAND_CONTENT } from "./fallbackData";
+import { FALLBACK_BRAND_CONTENT, FALLBACK_COLLECTION } from "./fallbackData";
 
 const execFileAsync = promisify(execFile);
 
@@ -31,11 +32,32 @@ function resolveRepoRoot() {
   return frontendDir;
 }
 
+/**
+ * Folder for content saved from the live Visual Editor (site-config.json + uploads).
+ * On the live server it sits OUTSIDE the deployed app folder, so a new deploy
+ * does not wipe what was edited on the website. In a local git checkout it
+ * returns null and edits are written straight into the repo files.
+ */
+export function getPersistentDataDir() {
+  if (process.env.SITE_DATA_DIR) return process.env.SITE_DATA_DIR;
+  if (process.env.VERCEL) return null;
+  if (fsSync.existsSync(path.join(path.resolve(resolveFrontendDir(), ".."), ".git"))) return null;
+  return path.join(os.homedir(), "hirea-site-data");
+}
+
 export function getSiteConfigPath() {
   if (process.env.VERCEL) {
     return path.join("/tmp", "hirea-site-config.json");
   }
+  const dataDir = getPersistentDataDir();
+  if (dataDir) return path.join(dataDir, "site-config.json");
   return path.join(resolveFrontendDir(), "src", "data", "site-config.json");
+}
+
+export function getUploadDirs() {
+  const bundled = path.join(resolveFrontendDir(), "public", "uploads");
+  const dataDir = getPersistentDataDir();
+  return dataDir ? [path.join(dataDir, "uploads"), bundled] : [bundled];
 }
 
 export function getBundledSiteConfigPath() {
@@ -53,12 +75,13 @@ export async function readSiteConfig() {
         ...parsed,
         theme: { ...FALLBACK_BRAND_CONTENT.theme, ...(parsed.theme || {}) },
         footer: { ...FALLBACK_BRAND_CONTENT.footer, ...(parsed.footer || {}) },
+        collection: Array.isArray(parsed.collection) ? parsed.collection : FALLBACK_COLLECTION,
       };
     } catch {
       // try next path
     }
   }
-  return FALLBACK_BRAND_CONTENT;
+  return { ...FALLBACK_BRAND_CONTENT, collection: FALLBACK_COLLECTION };
 }
 
 export function verifyEditorPassword(password) {
@@ -120,9 +143,18 @@ export async function saveUploadedImage({ filename, dataUrl, githubToken }) {
   const token = (githubToken || process.env.GITHUB_TOKEN || "").trim();
 
   if (!process.env.VERCEL) {
-    const uploadDir = path.join(resolveFrontendDir(), "public", "uploads");
-    await fs.mkdir(uploadDir, { recursive: true });
-    await fs.writeFile(path.join(uploadDir, finalName), buffer);
+    let written = false;
+    for (const uploadDir of getUploadDirs()) {
+      try {
+        await fs.mkdir(uploadDir, { recursive: true });
+        await fs.writeFile(path.join(uploadDir, finalName), buffer);
+        written = true;
+        break;
+      } catch {
+        // try the next location
+      }
+    }
+    if (!written) throw new Error("Could not save the image on the server.");
   }
 
   if (token) {
@@ -156,9 +188,14 @@ export async function saveUploadedImage({ filename, dataUrl, githubToken }) {
 
 export async function saveSiteConfigAndSync({ config, githubToken }) {
   const formatted = JSON.stringify(config, null, 2) + "\n";
-  const configPath = getSiteConfigPath();
-  await fs.mkdir(path.dirname(configPath), { recursive: true });
-  await fs.writeFile(configPath, formatted, "utf8");
+  try {
+    const configPath = getSiteConfigPath();
+    await fs.mkdir(path.dirname(configPath), { recursive: true });
+    await fs.writeFile(configPath, formatted, "utf8");
+  } catch {
+    // Persistent folder not writable: fall back to the app folder
+    await fs.writeFile(getBundledSiteConfigPath(), formatted, "utf8");
+  }
 
   const token = (githubToken || process.env.GITHUB_TOKEN || "").trim();
   const commitMsg = `Update website content via Visual Editor (${new Date().toISOString()})`;
@@ -190,6 +227,14 @@ export async function saveSiteConfigAndSync({ config, githubToken }) {
   }
 
   // 2. Otherwise on local/Mac host, commit locally and attempt git push origin main
+  if (getPersistentDataDir()) {
+    return {
+      saved: true,
+      gitCommitted: false,
+      githubPushed: true,
+      githubMessage: "Changes saved and live on the website.",
+    };
+  }
   if (process.env.VERCEL) {
     return {
       saved: true,

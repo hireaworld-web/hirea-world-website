@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ImagePlus, Link as LinkIcon, Upload, X } from "lucide-react";
+import { Crop, ImagePlus, Link as LinkIcon, Upload, X } from "lucide-react";
 import { getValueAtPath, useEditor } from "./EditorContext";
+import ImageCropper from "./ImageCropper";
 
 const PRESET_IMAGES = [
   { label: "Hero Sandstone Arch", url: "/images/hero-banner.jpg" },
@@ -31,6 +32,7 @@ export default function EditableImage({
   const [urlInput, setUrlInput] = useState(src);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [cropSource, setCropSource] = useState(null); // { src, name, type, file? }
   const fileRef = useRef(null);
 
   const imgProps = {
@@ -47,21 +49,37 @@ export default function EditableImage({
     return <img {...imgProps} />;
   }
 
-  const handleFileChange = async (e) => {
+  const closeModal = () => {
+    if (cropSource?.src?.startsWith("blob:")) URL.revokeObjectURL(cropSource.src);
+    setCropSource(null);
+    setModalOpen(false);
+  };
+
+  const handleFileChange = (e) => {
     const file = e.target.files?.[0];
+    if (fileRef.current) fileRef.current.value = "";
     if (!file) return;
+    setError("");
+    // SVG / GIF cannot be cropped without losing vectors / animation: upload directly
+    if (/svg|gif/i.test(file.type)) {
+      uploadFile(file);
+      return;
+    }
+    setCropSource({ src: URL.createObjectURL(file), name: file.name, type: file.type, file });
+  };
+
+  const uploadFile = async (file) => {
     setUploading(true);
     setError("");
     try {
       const uploadedUrl = await uploadImage(file);
       updateField(path, uploadedUrl);
       setUrlInput(uploadedUrl);
-      setModalOpen(false);
+      closeModal();
     } catch (err) {
       setError(err.message || "Failed to upload image");
     } finally {
       setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
     }
   };
 
@@ -69,7 +87,7 @@ export default function EditableImage({
     e.preventDefault();
     if (!urlInput.trim()) return;
     updateField(path, urlInput.trim());
-    setModalOpen(false);
+    closeModal();
   };
 
   const posStyle =
@@ -96,13 +114,13 @@ export default function EditableImage({
             }}
             onClick={(e) => {
               e.stopPropagation();
-              setModalOpen(false);
+              if (!uploading) closeModal();
             }}
           >
             <div
               style={{
                 width: "100%",
-                maxWidth: 520,
+                maxWidth: cropSource ? 640 : 520,
                 maxHeight: "90vh",
                 overflowY: "auto",
                 backgroundColor: "var(--bg-ivory)",
@@ -121,17 +139,55 @@ export default function EditableImage({
                   marginBottom: 18,
                 }}
               >
-                <h3 style={{ fontSize: 22, fontWeight: 500 }}>Update Image</h3>
+                <h3 style={{ fontSize: 22, fontWeight: 500 }}>
+                  {cropSource ? "Crop & Resize" : "Update Image"}
+                </h3>
                 <button
                   type="button"
                   className="icon-btn"
-                  onClick={() => setModalOpen(false)}
+                  onClick={closeModal}
                   aria-label="Close image modal"
                 >
                   <X size={18} />
                 </button>
               </div>
 
+              {cropSource ? (
+                <>
+                  <ImageCropper
+                    src={cropSource.src}
+                    fileName={cropSource.name}
+                    mimeType={cropSource.type}
+                    busy={uploading}
+                    onCancel={() => {
+                      if (cropSource.src.startsWith("blob:")) URL.revokeObjectURL(cropSource.src);
+                      setCropSource(null);
+                    }}
+                    onApply={uploadFile}
+                  />
+                  {cropSource.file && (
+                    <button
+                      type="button"
+                      disabled={uploading}
+                      onClick={() => uploadFile(cropSource.file)}
+                      style={{
+                        marginTop: 12,
+                        width: "100%",
+                        background: "none",
+                        border: "none",
+                        fontSize: 12,
+                        textDecoration: "underline",
+                        color: "var(--text-muted)",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Skip editing — upload original photo
+                    </button>
+                  )}
+                  {error && <p style={{ marginTop: 12, fontSize: 12, color: "#9b2c2c" }}>{error}</p>}
+                </>
+              ) : (
+              <>
               <label
                 htmlFor={`upload-${path}`}
                 className="btn-espresso"
@@ -163,6 +219,20 @@ export default function EditableImage({
                   }}
                 />
               </label>
+
+              {src && (
+                <button
+                  type="button"
+                  className="btn-outline"
+                  style={{ width: "100%", marginBottom: 18 }}
+                  onClick={() => {
+                    setError("");
+                    setCropSource({ src, name: String(src).split("/").pop() || "image", type: "" });
+                  }}
+                >
+                  <Crop size={14} /> Crop / Resize Current Image
+                </button>
+              )}
 
               <form onSubmit={handleApplyUrl} style={{ display: "flex", gap: 8, marginBottom: 18 }}>
                 <div
@@ -217,7 +287,7 @@ export default function EditableImage({
                     type="button"
                     onClick={() => {
                       updateField(path, preset.url);
-                      setModalOpen(false);
+                      closeModal();
                     }}
                     style={{
                       border:
@@ -241,6 +311,8 @@ export default function EditableImage({
               </div>
 
               {error && <p style={{ marginTop: 12, fontSize: 12, color: "#9b2c2c" }}>{error}</p>}
+              </>
+              )}
             </div>
           </div>,
           document.body

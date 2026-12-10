@@ -75,17 +75,28 @@ export default function ContactClient({ initialSubject = "" }) {
       <section style={{ backgroundColor: "var(--bg-linen)", paddingBlock: "clamp(48px, 6vw, 84px)" }}>
         <div className="editorial-container">
           <div style={{ maxWidth: 680 }} data-gsap-reveal>
-            <div className="way-eyebrow" style={{ marginBottom: 12 }}>
-              ATELIER CONCIERGE
-            </div>
-            <h1 className="font-serif" style={{ fontSize: "clamp(40px, 4.8vw, 64px)", fontWeight: 500 }}>
-              Contact Us
-            </h1>
+            <EditableText
+              path="contactPage.eyebrow"
+              fallback="ATELIER CONCIERGE"
+              as="div"
+              className="way-eyebrow"
+              style={{ marginBottom: 12 }}
+            />
+            <EditableText
+              path="contactPage.title"
+              fallback="Contact Us"
+              as="h1"
+              className="font-serif"
+              style={{ fontSize: "clamp(40px, 4.8vw, 64px)", fontWeight: 500 }}
+            />
             <div className="gold-rule" />
-            <p style={{ fontSize: 15.5, lineHeight: 1.78, color: "var(--text-secondary)" }}>
-              Book a private consultation at our Kala Ghoda atelier, request bespoke handloom
-              proportions, or write to our team for editorial and stockist collaborations.
-            </p>
+            <EditableText
+              path="contactPage.intro"
+              fallback="Book a private consultation at our Kala Ghoda atelier, request bespoke handloom proportions, or write to our team for editorial and stockist collaborations."
+              as="p"
+              multiline
+              style={{ fontSize: 15.5, lineHeight: 1.78, color: "var(--text-secondary)" }}
+            />
           </div>
         </div>
       </section>
@@ -119,10 +130,10 @@ export default function ContactClient({ initialSubject = "" }) {
                   color: "var(--accent-gold-light)",
                 }}
               >
-                MUMBAI FLAGSHIP
+                <EditableText path="contactPage.cardEyebrow" fallback="MUMBAI FLAGSHIP" as="span" />
               </span>
               <h2 className="font-serif" style={{ fontSize: 34, marginTop: 8, marginBottom: 24 }}>
-                The hiréa Studio
+                <EditableText path="contactPage.cardTitle" fallback="The hiréa Studio" as="span" />
               </h2>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 20, fontSize: 14, lineHeight: 1.7 }}>
@@ -175,8 +186,8 @@ export default function ContactClient({ initialSubject = "" }) {
                   Thank you, {receipt.name}.
                 </h3>
                 <p style={{ fontSize: 14.5, lineHeight: 1.75, color: "var(--text-secondary)", marginBottom: 22 }}>
-                  Your inquiry has been logged with our Node.js atelier API. Our studio concierge
-                  will reach out to <strong>{receipt.email}</strong> within 24 hours.
+                  Thank you for writing to us. Our studio concierge will reach out to{" "}
+                  <strong>{receipt.email}</strong> within 24 hours.
                 </p>
 
                 <div

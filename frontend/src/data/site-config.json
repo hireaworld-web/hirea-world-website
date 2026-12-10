@@ -5,12 +5,12 @@
   "theme": {
     "fontFamily": "Montserrat",
     "logoMode": "image",
-    "logoImage": "/api/uploads/logo-1796306079972.png"
+    "logoImage": "/api/uploads/logo-1796794502404.png"
   },
   "footer": {
     "tagline": "Contemporary Indian womenswear exploring the intersection of handloom, architecture, and modern sculptural form.",
-    "copyright": "hiréa WORLD. Wearable Architecture.",
-    "subtext": "Handwoven in India · Designed for Contemporary Form"
+    "copyright": "hiréaworld",
+    "subtext": "designed by Infihexa"
   },
   "hero": {
     "eyebrow": "HIRÉA WORLD",
@@ -22,7 +22,7 @@
     "slides": [
       {
         "id": "slide-1",
-        "eyebrow": "HIRÉA WORLD",
+        "eyebrow": "Hiréaworld",
         "headline": "Beyond Tradition.\nInto Form.",
         "subheadline": "Wearable Architecture.",
         "description": "hiréa is a contemporary Indian womenswear label exploring the intersection of handloom, architecture and modern form. Rooted in Indian craftsmanship, it transforms handwoven textiles into sculptural garments defined by proportion, structure and thoughtful construction.",
@@ -49,35 +49,35 @@
   "about": {
     "title": "Wearable\nArchitecture.",
     "paragraphs": [
-      "hiréa is a contemporary Indian womenswear label that reimagines traditional handloom through the language of architecture.",
-      "Rooted in Indian craftsmanship and guided by modern design, we create garments that explore structure, proportion, and form."
+      "hiréa is a contemporary Indian womenswear label exploring the confluence of handloom, architecture, and modern form.",
+      "Grounded in the richness of Indian craftsmanship, we reinterpret handwoven textiles through sculptural silhouettes, considered proportions, and meticulous construction."
     ],
-    "founderImage": "/images/founder-studio.png"
+    "founderImage": "/images/hero-banner.jpg"
   },
   "atelierImage": "/images/boutique-atelier.jpg",
   "waySection": {
     "eyebrow": "OUR PHILOSOPHY",
-    "title": "The HIRÉA Way",
+    "title": "The Hiréa Way",
     "pillars": [
       {
         "id": "philosophy",
         "title": "Our Philosophy",
         "lead": "We believe clothing can be an expression of form, not merely function.",
-        "description": "Inspired by architectural principles, our design philosophy embraces sculptural silhouettes, thoughtful construction, and understated detailing. Every fold, seam, and proportion is intentional.",
+        "description": "We believe clothing can be an expression of form, not merely function. At hiréa, we look beyond the conventional idea of a garment. We are drawn to the interplay of fabric, shape and movement—where simplicity creates impact, and every detail has a purpose.",
         "image": "/images/philosophy-drape.jpg"
       },
       {
         "id": "craft",
         "title": "Our Craft",
         "lead": "At the heart of hiréa lies a deep appreciation for Indian handloom.",
-        "description": "We celebrate the character of Indian handloom, transforming handwoven textiles into contemporary expressions of everyday luxury. Our focus lies in materiality, craftsmanship and the precision of construction.",
+        "description": "Rooted in Indian handloom, hiréa celebrates the skill of the hands behind every weave.\nFrom the making of the textile to the construction of each garment, craftsmanship guides every detail.",
         "image": "/images/craft-loom.jpg"
       },
       {
         "id": "vision",
         "title": "Our Vision",
         "lead": "To create a distinctive design language for Indian handloom.",
-        "description": "To establish a contemporary design language for Indian handloom—one that honours its heritage while exploring new possibilities in form, structure and architectural expression.",
+        "description": "To establish a contemporary design language for Indian handloom—one that honours its rich heritage while exploring new possibilities in form, structure and expression.\n\nThis retains the ambition of your original statement while making it slightly more fluid and concise.",
         "image": "/images/vision-arches.jpg"
       }
     ]
@@ -100,9 +100,9 @@
     "image": "/images/textile-banner.jpg"
   },
   "atelierDetails": {
-    "address": "14 Kala Ghoda Courtyard, Fort, Mumbai 400001, India",
+    "address": "F-801 Atrius by Adani, Jagatpur, Ahmedabad",
     "email": "atelier@hireaworld.com",
     "phone": "+91 99090 18872",
-    "hours": "Tuesday – Sunday, 11:00 AM – 7:30 PM IST"
+    "hours": "Monday – Sunday, 11:00 AM – 7:30 PM IST"
   }
 }

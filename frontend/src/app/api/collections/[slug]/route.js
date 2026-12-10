@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
-import { FALLBACK_COLLECTION } from "@/lib/fallbackData";
+import { readSiteConfig } from "@/lib/siteConfig.server";
+import { getCollectionItems } from "@/lib/collection";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(_request, { params }) {
   const { slug } = await params;
-  const item = FALLBACK_COLLECTION.find((entry) => entry.slug === slug);
+  const item = getCollectionItems(await readSiteConfig()).find((entry) => entry.slug === slug);
   if (!item) {
     return NextResponse.json(
       { ok: false, error: "Piece not found in the hiréa collection." },

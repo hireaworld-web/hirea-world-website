@@ -73,7 +73,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="footer-heading">Explore</h4>
+            <EditableText path="footer.exploreHeading" fallback="Explore" as="h4" className="footer-heading" />
             <div className="footer-links">
               <Link href="/">Home</Link>
               <Link href="/collection">The Collection</Link>
@@ -83,7 +83,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="footer-heading">Mumbai Atelier</h4>
+            <EditableText path="footer.atelierHeading" fallback="Mumbai Atelier" as="h4" className="footer-heading" />
             <div className="footer-links">
               <EditableText path="atelierDetails.address" as="span" />
               <EditableText path="atelierDetails.email" as="span" />
@@ -93,10 +93,14 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="footer-heading">Atelier Journal</h4>
-            <p style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: 14 }}>
-              Receive private collection previews, textile stories, and studio invitations.
-            </p>
+            <EditableText path="footer.journalHeading" fallback="Atelier Journal" as="h4" className="footer-heading" />
+            <EditableText
+              path="footer.journalText"
+              fallback="Receive private collection previews, textile stories, and studio invitations."
+              as="p"
+              multiline
+              style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: 14 }}
+            />
             <form onSubmit={handleSubmit} style={{ display: "flex", borderBottom: "1px solid var(--text-primary)" }}>
               <input
                 id="footer-newsletter-email"
