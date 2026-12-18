@@ -1,3 +1,4 @@
+// Deployed automatically to Hostinger on every push to main (GitHub auto-deploy).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
