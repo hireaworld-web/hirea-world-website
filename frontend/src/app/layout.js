@@ -6,6 +6,7 @@ import Cursor from "@/components/Cursor";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ContactWidget from "@/components/ContactWidget";
 import { readSiteConfig } from "@/lib/siteConfig.server";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }) {
               <main>{children}</main>
               <Footer />
             </SmoothScrollProvider>
+            <ContactWidget />
             <EditorToolbar />
           </AppProvider>
         </EditorProvider>

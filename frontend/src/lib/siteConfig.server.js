@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { FALLBACK_BRAND_CONTENT, FALLBACK_COLLECTION } from "./fallbackData";
+import { DEFAULT_CONTACT_WIDGET, FALLBACK_BRAND_CONTENT, FALLBACK_COLLECTION } from "./fallbackData";
 
 const execFileAsync = promisify(execFile);
 
@@ -76,12 +76,15 @@ export async function readSiteConfig() {
         theme: { ...FALLBACK_BRAND_CONTENT.theme, ...(parsed.theme || {}) },
         footer: { ...FALLBACK_BRAND_CONTENT.footer, ...(parsed.footer || {}) },
         collection: Array.isArray(parsed.collection) ? parsed.collection : FALLBACK_COLLECTION,
+        contactWidget: Array.isArray(parsed.contactWidget?.questions)
+          ? { ...DEFAULT_CONTACT_WIDGET, ...parsed.contactWidget }
+          : DEFAULT_CONTACT_WIDGET,
       };
     } catch {
       // try next path
     }
   }
-  return { ...FALLBACK_BRAND_CONTENT, collection: FALLBACK_COLLECTION };
+  return { ...FALLBACK_BRAND_CONTENT, collection: FALLBACK_COLLECTION, contactWidget: DEFAULT_CONTACT_WIDGET };
 }
 
 export function verifyEditorPassword(password) {

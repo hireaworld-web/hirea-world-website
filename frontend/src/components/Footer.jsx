@@ -32,7 +32,7 @@ export default function Footer() {
   return (
     <footer
       className="site-footer"
-      style={isEditMode ? { paddingBottom: 112 } : undefined}
+      style={{ paddingBottom: isEditMode ? 170 : 96 }}
     >
       <div className="editorial-container">
         <div className="footer-grid">

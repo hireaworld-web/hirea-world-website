@@ -201,3 +201,27 @@ export const FALLBACK_COLLECTION = [
     featured: false,
   },
 ];
+
+export const DEFAULT_CONTACT_WIDGET = {
+  buttonLabel: "Contact Us",
+  title: "How can we help?",
+  questions: [
+    {
+      question: "What brings you to hiréa?",
+      options: ["Shop a piece", "Custom / bespoke fitting", "Bridal / trousseau", "Wholesale / stockist", "Press & collaborations"],
+    },
+    {
+      question: "Which pieces interest you?",
+      options: ["Outerwear", "Ensembles", "Dresses & Tunics", "Not sure yet"],
+    },
+    {
+      question: "When are you planning to buy?",
+      options: ["This week", "This month", "In 1–3 months", "Just exploring"],
+    },
+    {
+      question: "How should we reach you?",
+      options: ["WhatsApp", "Phone call", "Email"],
+    },
+  ],
+  thankYou: "Thank you! Our atelier team will get in touch with you shortly.",
+};
