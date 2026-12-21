@@ -1,31 +1,21 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Pencil } from "lucide-react";
-import { subscribeNewsletter } from "@/lib/api";
+import { LogIn, LogOut } from "lucide-react";
+import { NAV_ITEMS } from "@/lib/nav";
+import { useApp } from "./AppContext";
 import { useEditor } from "./EditorContext";
 import EditableText from "./EditableText";
+import InstagramFeed from "./InstagramFeed";
 
 export default function Footer() {
   const { siteConfig, isEditMode, setLoginModalOpen, exitEditMode } = useEditor();
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState({ type: "", message: "" });
-  const [loading, setLoading] = useState(false);
+  const { setComingSoonOpen } = useApp();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setLoading(true);
-    setStatus({ type: "", message: "" });
-    try {
-      const res = await subscribeNewsletter(email);
-      setStatus({ type: "success", message: res.message });
-      setEmail("");
-    } catch (err) {
-      setStatus({ type: "error", message: err.message });
-    } finally {
-      setLoading(false);
+  const handleNavClick = (event, item) => {
+    if (item.comingSoon && !isEditMode) {
+      event.preventDefault();
+      setComingSoonOpen(true);
     }
   };
 
@@ -75,10 +65,11 @@ export default function Footer() {
           <div>
             <EditableText path="footer.exploreHeading" fallback="Explore" as="h4" className="footer-heading" />
             <div className="footer-links">
-              <Link href="/">Home</Link>
-              <Link href="/collection">The Collection</Link>
-              <Link href="/about">About &amp; Founder</Link>
-              <Link href="/contact">Contact Us</Link>
+              {NAV_ITEMS.map((item) => (
+                <Link key={item.href} href={item.href} onClick={(event) => handleNavClick(event, item)}>
+                  {item.label}
+                </Link>
+              ))}
             </div>
           </div>
 
@@ -92,61 +83,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div>
-            <EditableText path="footer.journalHeading" fallback="Atelier Journal" as="h4" className="footer-heading" />
-            <EditableText
-              path="footer.journalText"
-              fallback="Receive private collection previews, textile stories, and studio invitations."
-              as="p"
-              multiline
-              style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.65, marginBottom: 14 }}
-            />
-            <form onSubmit={handleSubmit} style={{ display: "flex", borderBottom: "1px solid var(--text-primary)" }}>
-              <input
-                id="footer-newsletter-email"
-                name="newsletterEmail"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Your email address"
-                style={{
-                  flex: 1,
-                  border: "none",
-                  background: "transparent",
-                  padding: "10px 4px",
-                  fontSize: 13,
-                  outline: "none",
-                  color: "var(--text-primary)",
-                }}
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                aria-label="Subscribe to journal"
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  padding: "8px",
-                  color: "var(--text-primary)",
-                }}
-              >
-                <ArrowRight size={16} />
-              </button>
-            </form>
-            {status.message && (
-              <p
-                style={{
-                  marginTop: 8,
-                  fontSize: 12,
-                  color: status.type === "error" ? "#9b2c2c" : "var(--accent-gold)",
-                }}
-              >
-                {status.message}
-              </p>
-            )}
-          </div>
+          <InstagramFeed />
         </div>
 
         <div className="footer-bottom">
@@ -170,8 +107,8 @@ export default function Footer() {
               }}
               data-cursor-magnetic
             >
-              <Pencil size={12} />
-              {isEditMode ? "Exit Edit" : "Edit"}
+              {isEditMode ? <LogOut size={12} /> : <LogIn size={12} />}
+              {isEditMode ? "Exit Edit" : "Login"}
             </button>
           </div>
         </div>

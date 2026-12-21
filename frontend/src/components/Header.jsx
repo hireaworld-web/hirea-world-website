@@ -4,25 +4,19 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Menu, Search, ShoppingBag, User, X, Trash2 } from "lucide-react";
+import { Bookmark, Download, Menu, Search, ShoppingBag, User, X, Trash2 } from "lucide-react";
 import { useApp } from "./AppContext";
 import { useEditor } from "./EditorContext";
 import EditableText from "./EditableText";
 import { filterCollection, getCollectionItems } from "@/lib/collection";
-
-const NAV_ITEMS = [
-  { label: "Shop", href: "/collection", comingSoon: true },
-  { label: "About", href: "/about", comingSoon: true },
-  { label: "Contact", href: "/contact" },
-];
+import { NAV_ITEMS } from "@/lib/nav";
 
 export default function Header() {
   const pathname = usePathname();
-  const { bag, wishlist, bagOpen, setBagOpen, searchOpen, setSearchOpen, removeFromBag } =
+  const { bag, wishlist, bagOpen, setBagOpen, searchOpen, setSearchOpen, removeFromBag, comingSoonOpen, setComingSoonOpen } =
     useApp();
   const { siteConfig, isEditMode } = useEditor();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [comingSoonOpen, setComingSoonOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -70,13 +64,6 @@ export default function Header() {
             </button>
 
             <nav className="nav-links" aria-label="Primary Navigation">
-              <Link
-                href="/"
-                className={`nav-link ${pathname === "/" ? "is-active" : ""}`}
-                data-cursor-magnetic
-              >
-                Home
-              </Link>
               {NAV_ITEMS.map((item) => {
                 const isActive = pathname === item.href;
                 return (
@@ -159,7 +146,7 @@ export default function Header() {
           style={{
             position: "fixed",
             inset: 0,
-            zIndex: 200,
+            zIndex: 460,
             backgroundColor: "rgba(36, 20, 7, 0.45)",
             backdropFilter: "blur(4px)",
           }}
@@ -199,10 +186,7 @@ export default function Header() {
                 </button>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-                {[
-                  { label: "Home", href: "/" },
-                  ...NAV_ITEMS,
-                ].map((item) => (
+                {NAV_ITEMS.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
@@ -218,11 +202,16 @@ export default function Header() {
                 ))}
               </div>
             </div>
-            <p style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: 1.6 }}>
-              14 Kala Ghoda Courtyard, Mumbai
-              <br />
-              atelier@hireaworld.com
-            </p>
+            <div>
+              <a href="/admin?install=1" className="btn-outline" style={{ width: "100%", marginBottom: 18 }}>
+                <Download size={15} /> Install App
+              </a>
+              <p style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: 1.6 }}>
+                {siteConfig?.atelierDetails?.address}
+                <br />
+                {siteConfig?.atelierDetails?.email}
+              </p>
+            </div>
           </div>
         </div>
       )}

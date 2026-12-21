@@ -90,12 +90,27 @@ body:has(.adm) { overflow-x: visible; }
 .adm-bars i { display: block; height: 16px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--exp); }
 .adm-bars b { font-weight: 500; font-variant-numeric: tabular-nums; }
 
+.adm-short { display: none; }
+.adm-login-wrap { width: min(380px, 100%); display: flex; flex-direction: column; gap: 14px; }
+.adm-install { display: flex; flex-direction: column; gap: 10px; }
+.adm-install button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* The installed app is the dashboard only: no way out to the website */
+@media (display-mode: standalone) {
+  .adm-website { display: none !important; }
+}
+
 @media (max-width: 860px) {
   .adm { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .adm-side { z-index: 5; height: auto; padding: 10px 12px; }
-  .adm-brand { padding: 0 4px 8px; font-size: 20px; }
-  .adm-side nav { flex-direction: row; overflow-x: auto; }
-  .adm-side-foot { position: absolute; top: 6px; right: 8px; margin: 0; display: flex; }
+  .adm-side { z-index: 5; height: auto; padding: calc(12px + env(safe-area-inset-top)) 12px 12px; }
+  .adm-brand { padding: 0 4px; font-size: 20px; }
+  .adm-side nav { position: fixed; inset: auto 0 0; z-index: 6; flex-direction: row; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: var(--bg-espresso-deep); }
+  .adm-side nav button { flex: 1; min-width: 0; flex-direction: column; gap: 3px; padding: 8px 2px; font-size: 11px; }
+  .adm-long { display: none; }
+  .adm-short { display: inline; }
+  .adm-main { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  .adm-printbar { bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .adm-side-foot { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; margin: 0; display: flex; }
   .adm-tiles, .adm-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm-bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
   .adm-bars li div { grid-column: 1 / -1; grid-row: 2; }

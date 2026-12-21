@@ -796,3 +796,94 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+.insta-embed {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  border: 1px solid var(--border-sand);
+  background-color: #fff;
+}
+
+/* Phones: header stays on top, touch targets are finger-sized, nothing overflows */
+@media (max-width: 768px) {
+  /* "clip" hides overflow like "hidden", but lets the sticky header work */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .header-inner {
+    height: 64px;
+    gap: 8px;
+  }
+
+  .header-actions {
+    gap: 0;
+  }
+
+  .icon-btn,
+  .mobile-menu-btn {
+    min-width: 40px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-mark img {
+    max-width: 100%;
+  }
+
+  /* iOS zooms the page when a field with smaller text is tapped */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .hero-dots {
+    gap: 14px;
+  }
+
+  .hero-dot {
+    position: relative;
+  }
+
+  .hero-dot::before {
+    content: "";
+    position: absolute;
+    inset: -18px -7px;
+  }
+
+  .hero-cta-btn,
+  .btn-espresso,
+  .btn-outline {
+    min-height: 44px;
+  }
+
+  .footer-links {
+    gap: 0;
+  }
+
+  .footer-links > * {
+    padding-block: 11px;
+  }
+
+  .contact-fab {
+    width: 54px;
+    height: 54px;
+    padding: 0 !important;
+    justify-content: center;
+  }
+
+  .contact-fab-label {
+    display: none;
+  }
+}
+
+@media (max-width: 374px) {
+  .icon-btn {
+    min-width: 34px;
+    padding-inline: 4px;
+  }
+}

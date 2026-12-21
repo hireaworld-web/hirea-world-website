@@ -1,0 +1,16 @@
+{
+  "id": "/admin",
+  "name": "hiréa Dashboard",
+  "short_name": "hiréa",
+  "description": "Expenses, revenue, bills, staff and attendance for hiréa.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#241407",
+  "theme_color": "#241407",
+  "icons": [
+    { "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

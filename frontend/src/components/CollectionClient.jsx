@@ -154,7 +154,7 @@ export default function CollectionClient() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(310px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fill, minmax(min(310px, 100%), 1fr))",
               gap: "clamp(24px, 3vw, 36px)",
             }}
           >

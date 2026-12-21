@@ -247,6 +247,8 @@ export default function ContactWidget() {
 
       <button
         type="button"
+        className={isEditMode ? undefined : "contact-fab"}
+        aria-label={cfg.buttonLabel}
         onClick={toggle}
         aria-expanded={open}
         data-cursor-magnetic
@@ -271,7 +273,7 @@ export default function ContactWidget() {
         {isEditMode && hasConfig ? (
           <EditableText path="contactWidget.buttonLabel" as="span" />
         ) : (
-          cfg.buttonLabel
+          <span className="contact-fab-label">{cfg.buttonLabel}</span>
         )}
       </button>
 

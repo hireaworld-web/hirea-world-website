@@ -107,7 +107,7 @@ export default function ContactClient({ initialSubject = "" }) {
           className="editorial-container"
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
             gap: "clamp(32px, 5vw, 64px)",
             alignItems: "start",
           }}

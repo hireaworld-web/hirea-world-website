@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  Pencil,
   Redo2,
   Save,
   Settings,
@@ -45,6 +46,7 @@ export default function EditorToolbar() {
   } = useEditor();
 
   const [password, setPassword] = useState("");
+  const [loginTarget, setLoginTarget] = useState(null); // null = choosing, then "editor" or "dashboard"
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -54,14 +56,22 @@ export default function EditorToolbar() {
   const [logoUploading, setLogoUploading] = useState(false);
   const logoFileRef = useRef(null);
 
+  const closeLogin = () => {
+    setLoginModalOpen(false);
+    setLoginTarget(null);
+    setPassword("");
+    setAuthError("");
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setAuthLoading(true);
     setAuthError("");
     try {
-      if (e.nativeEvent.submitter?.value === "dashboard") await openDashboard(password);
+      if (loginTarget === "dashboard") await openDashboard(password);
       else await authenticateEditor(password);
       setPassword("");
+      setLoginTarget(null);
     } catch (err) {
       setAuthError(err.message || "Incorrect password");
     } finally {
@@ -101,7 +111,7 @@ export default function EditorToolbar() {
             justifyContent: "center",
             padding: 20,
           }}
-          onClick={() => setLoginModalOpen(false)}
+          onClick={() => closeLogin()}
         >
           <div
             style={{
@@ -118,7 +128,7 @@ export default function EditorToolbar() {
             <button
               type="button"
               className="icon-btn"
-              onClick={() => setLoginModalOpen(false)}
+              onClick={() => closeLogin()}
               aria-label="Close login modal"
               style={{ position: "absolute", top: 14, right: 14 }}
             >
@@ -133,13 +143,18 @@ export default function EditorToolbar() {
             </div>
 
             <h3 style={{ fontSize: 28, fontWeight: 500, marginTop: 10, marginBottom: 8 }}>
-              Studio Login
+              {loginTarget === "editor" ? "Editor Mode" : loginTarget === "dashboard" ? "Dashboard" : "Login"}
             </h3>
-            <p style={{ fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 20 }}>
-              Enter the studio password, then choose whether to edit the website or open the
-              business dashboard (expenses, revenue, staff and attendance).
-            </p>
-
+            {loginTarget === null ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 20 }}>
+                <button type="button" className="btn-espresso" onClick={() => setLoginTarget("editor")}>
+                  <Pencil size={14} /> Editor Mode
+                </button>
+                <button type="button" className="btn-espresso" onClick={() => setLoginTarget("dashboard")}>
+                  <LayoutDashboard size={14} /> Dashboard
+                </button>
+              </div>
+            ) : (
             <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <input
                 id="hirea-editor-unlock"
@@ -162,19 +177,13 @@ export default function EditorToolbar() {
               />
               {authError && <p style={{ fontSize: 12.5, color: "#9b2c2c" }}>{authError}</p>}
               <button type="submit" disabled={authLoading} className="btn-espresso" style={{ width: "100%" }}>
-                {authLoading ? "Verifying..." : "Edit Website"}
+                {authLoading ? "Verifying..." : "Continue"}
               </button>
-              <button
-                type="submit"
-                value="dashboard"
-                disabled={authLoading}
-                className="btn-outline"
-                style={{ width: "100%" }}
-              >
-                <LayoutDashboard size={14} />
-                Business Dashboard
+              <button type="button" className="btn-outline" onClick={() => { setLoginTarget(null); setAuthError(""); }}>
+                Back
               </button>
             </form>
+            )}
           </div>
         </div>
       )}
