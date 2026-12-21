@@ -199,6 +199,17 @@ export function EditorProvider({ initialConfig, children }) {
     }
   };
 
+  // Same password as Edit Mode; opens the business dashboard instead.
+  const openDashboard = async (password) => {
+    await unlockEditor(password);
+    try {
+      sessionStorage.setItem("hirea_editor_pass", password);
+    } catch {
+      // ignore: the dashboard then asks for the password itself
+    }
+    window.location.assign("/admin");
+  };
+
   const exitEditMode = () => {
     setIsEditMode(false);
     try {
@@ -242,6 +253,7 @@ export function EditorProvider({ initialConfig, children }) {
         loginModalOpen,
         setLoginModalOpen,
         authenticateEditor,
+        openDashboard,
         exitEditMode,
         updateField,
         uploadImage,

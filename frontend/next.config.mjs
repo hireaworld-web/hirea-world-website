@@ -26,8 +26,8 @@ const nextConfig = {
     return {
       beforeFiles: [
         {
-          // quick-inquiry (contact widget) is only implemented in Next.js, so it is not proxied.
-          source: "/api/:path((?!quick-inquiry(?:/|$)).*)",
+          // These are handled by Next.js itself, so they are not proxied to the Express API.
+          source: "/api/:path((?!(?:quick-inquiry|editor|admin)(?:/|$)).*)",
           destination: `${externalApi}/api/:path`,
         },
       ],

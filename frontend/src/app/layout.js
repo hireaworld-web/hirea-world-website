@@ -1,12 +1,7 @@
 import "./globals.css";
 import { AppProvider } from "@/components/AppContext";
 import { EditorProvider } from "@/components/EditorContext";
-import EditorToolbar from "@/components/EditorToolbar";
-import Cursor from "@/components/Cursor";
-import SmoothScrollProvider from "@/components/SmoothScrollProvider";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import ContactWidget from "@/components/ContactWidget";
+import SiteChrome from "@/components/SiteChrome";
 import { readSiteConfig } from "@/lib/siteConfig.server";
 
 export const dynamic = "force-dynamic";
@@ -36,14 +31,7 @@ export default async function RootLayout({ children }) {
       <body>
         <EditorProvider initialConfig={initialConfig}>
           <AppProvider>
-            <Cursor />
-            <SmoothScrollProvider>
-              <Header />
-              <main>{children}</main>
-              <Footer />
-            </SmoothScrollProvider>
-            <ContactWidget />
-            <EditorToolbar />
+            <SiteChrome>{children}</SiteChrome>
           </AppProvider>
         </EditorProvider>
       </body>

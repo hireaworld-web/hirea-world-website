@@ -87,6 +87,10 @@ export async function readSiteConfig() {
   return { ...FALLBACK_BRAND_CONTENT, collection: FALLBACK_COLLECTION, contactWidget: DEFAULT_CONTACT_WIDGET };
 }
 
+export function isEditorPasswordSet() {
+  return Boolean((process.env.EDITOR_PASSWORD || "").trim());
+}
+
 export function verifyEditorPassword(password) {
   // No fallback on purpose: without EDITOR_PASSWORD the editor and inquiry lists stay locked.
   const expected = (process.env.EDITOR_PASSWORD || "").trim();

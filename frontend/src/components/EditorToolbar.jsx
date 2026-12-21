@@ -5,6 +5,7 @@ import {
   Check,
   Github,
   Image as ImageIcon,
+  LayoutDashboard,
   Lock,
   LogOut,
   Redo2,
@@ -24,6 +25,7 @@ export default function EditorToolbar() {
     loginModalOpen,
     setLoginModalOpen,
     authenticateEditor,
+    openDashboard,
     exitEditMode,
     updateField,
     uploadImage,
@@ -57,7 +59,8 @@ export default function EditorToolbar() {
     setAuthLoading(true);
     setAuthError("");
     try {
-      await authenticateEditor(password);
+      if (e.nativeEvent.submitter?.value === "dashboard") await openDashboard(password);
+      else await authenticateEditor(password);
       setPassword("");
     } catch (err) {
       setAuthError(err.message || "Incorrect password");
@@ -130,11 +133,11 @@ export default function EditorToolbar() {
             </div>
 
             <h3 style={{ fontSize: 28, fontWeight: 500, marginTop: 10, marginBottom: 8 }}>
-              Enter Edit Mode
+              Studio Login
             </h3>
             <p style={{ fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 20 }}>
-              Enter the studio password to edit texts, fonts, images, and logo live across the
-              entire website.
+              Enter the studio password, then choose whether to edit the website or open the
+              business dashboard (expenses, revenue, staff and attendance).
             </p>
 
             <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -159,7 +162,17 @@ export default function EditorToolbar() {
               />
               {authError && <p style={{ fontSize: 12.5, color: "#9b2c2c" }}>{authError}</p>}
               <button type="submit" disabled={authLoading} className="btn-espresso" style={{ width: "100%" }}>
-                {authLoading ? "Verifying..." : "Unlock Website Editor"}
+                {authLoading ? "Verifying..." : "Edit Website"}
+              </button>
+              <button
+                type="submit"
+                value="dashboard"
+                disabled={authLoading}
+                className="btn-outline"
+                style={{ width: "100%" }}
+              >
+                <LayoutDashboard size={14} />
+                Business Dashboard
               </button>
             </form>
           </div>
@@ -330,6 +343,11 @@ export default function EditorToolbar() {
               <Save size={13} />
               {saving ? "Syncing..." : "Save & Push"}
             </button>
+
+            <a href="/admin" style={toolbarBtnStyle}>
+              <LayoutDashboard size={13} />
+              Dashboard
+            </a>
 
             <button type="button" onClick={exitEditMode} style={toolbarBtnStyle}>
               <LogOut size={13} />
