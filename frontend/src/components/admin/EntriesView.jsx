@@ -85,8 +85,10 @@ export default function EntriesView({ type, noun, categoryLabel, categories, ent
                     <td className="nowrap">{row.method}</td>
                     <td className="num">{money(row.amount)}</td>
                     <td className="nowrap">
+                      {row.billId ? <small>From Bills</small> : <>
                       <button type="button" className="adm-icon" aria-label={`Edit ${row.category} ${money(row.amount)}`} onClick={() => { setForm({ ...row }); window.scrollTo({ top: 0 }); }}><Pencil size={15} /></button>
                       <button type="button" className="adm-icon" aria-label={`Delete ${row.category} ${money(row.amount)}`} disabled={busy} onClick={() => remove(row)}><Trash2 size={15} /></button>
+                      </>}
                     </td>
                   </tr>
                 ))}

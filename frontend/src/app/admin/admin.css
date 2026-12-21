@@ -1,3 +1,6 @@
+/* The site-wide overflow-x: hidden on body stops position: sticky from working. */
+body:has(.adm) { overflow-x: visible; }
+
 .adm, .adm-center { --rev: #2a78d6; --exp: #c8662b; min-height: 100vh; color: var(--text-primary); font-size: 14px; line-height: 1.5; }
 .adm { display: grid; grid-template-columns: 232px minmax(0, 1fr); background: var(--bg-linen); }
 .adm-center { display: grid; place-items: center; padding: 20px; background: var(--bg-linen); }
@@ -100,4 +103,40 @@
 @media (max-width: 430px) {
   .adm-fields { grid-template-columns: minmax(0, 1fr); }
   .adm-chart { padding-left: 46px; }
+}
+
+.adm-items { margin: 18px 0; padding: 16px 0; border-block: 1px solid var(--border-sand); display: flex; flex-direction: column; gap: 12px; }
+.adm-items > div { display: grid; grid-template-columns: minmax(0, 1fr) 90px 140px 34px; gap: 12px; align-items: end; }
+.adm-items .adm-icon { margin: 0 0 4px; }
+.adm-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.adm-sum { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--text-secondary); }
+.adm-sum strong { font-size: 24px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.adm-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.adm-printbar { position: sticky; bottom: 0; width: 100%; max-width: 210mm; margin: 0; padding: 14px 0; justify-content: flex-end; flex-wrap: wrap; background: var(--bg-linen); }
+
+.adm-bill { width: 100%; max-width: 210mm; min-height: 297mm; padding: 14mm; border: 1px solid var(--border-sand); background: #fff; }
+.adm-bill header { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 20px; border-bottom: 2px solid var(--bg-espresso); }
+.adm-bill header img { max-height: 54px; margin-bottom: 10px; }
+.adm-bill h2, .adm-bill h3 { font-size: 24px; font-weight: 600; }
+.adm-bill th:last-child, .adm-bill td:last-child { padding-right: 0; }
+.adm-bill .adm-billto { margin: 20px 0; }
+.adm-bill dl { width: min(290px, 100%); margin: 14px 0 0 auto; }
+.adm-bill dl div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+.adm-bill .adm-grand { margin-block: 5px; padding-block: 9px; border-block: 1px solid var(--bg-espresso); font-size: 18px; font-weight: 600; }
+.adm-bill footer { margin-top: 36px; text-align: center; color: var(--text-secondary); }
+
+@media (max-width: 860px) {
+  .adm-items > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; }
+  .adm-items > div label:first-child { grid-column: 1 / -1; }
+  .adm-bill { min-height: 0; padding: 20px 16px; }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  .adm-side, .adm-head, .adm-noprint { display: none !important; }
+  .adm { display: block; background: none; min-height: 0; }
+  .adm-main { max-width: none; padding: 0; display: block; }
+  .adm-bill { max-width: none; min-height: 0; padding: 0; border: 0; }
+  .adm-bill tr { break-inside: avoid; }
+  html, body { background: #fff; }
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { revenueWithBills } from "@/lib/business";
 import { compactMoney, dayLabel, daysInMonth, inMonth, money, monthLabel, today, total } from "./format";
 
 export default function Dashboard({ data, month, onOpen }) {
   const expenses = inMonth(data.expenses, month);
-  const revenue = inMonth(data.revenue, month);
+  const revenue = inMonth(revenueWithBills(data), month);
   const spent = total(expenses);
   const earned = total(revenue);
   const profit = Math.round((earned - spent) * 100) / 100;

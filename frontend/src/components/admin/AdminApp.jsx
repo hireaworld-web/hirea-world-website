@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, IndianRupee, LayoutDashboard, LogOut, Receipt, Users } from "lucide-react";
-import { EXPENSE_CATEGORIES, REVENUE_SOURCES } from "@/lib/business";
+import { ArrowLeft, ChevronLeft, ChevronRight, FileText, IndianRupee, LayoutDashboard, LogOut, Receipt, Users } from "lucide-react";
+import { EXPENSE_CATEGORIES, REVENUE_SOURCES, revenueWithBills } from "@/lib/business";
+import BillsView from "./BillsView";
 import Dashboard from "./Dashboard";
 import EntriesView from "./EntriesView";
 import StaffView from "./StaffView";
@@ -13,6 +14,7 @@ const SECTIONS = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "expenses", label: "Expenses", icon: Receipt },
   { id: "revenue", label: "Revenue", icon: IndianRupee },
+  { id: "bills", label: "Bills", icon: FileText },
   { id: "staff", label: "Staff & Attendance", icon: Users },
 ];
 
@@ -68,7 +70,9 @@ export default function AdminApp() {
 
   const change = async (payload) => {
     try {
-      setData(await callApi(password, payload));
+      const fresh = await callApi(password, payload);
+      setData(fresh);
+      return fresh;
     } catch (err) {
       if (err.status === 401) logout();
       throw err;
@@ -123,8 +127,9 @@ export default function AdminApp() {
         )}
         {section === "revenue" && (
           <EntriesView key="revenue" type="revenue" noun="revenue" categoryLabel="Source" categories={REVENUE_SOURCES}
-            entries={data.revenue} month={month} setMonth={setMonth} change={change} />
+            entries={revenueWithBills(data)} month={month} setMonth={setMonth} change={change} />
         )}
+        {section === "bills" && <BillsView bills={data.bills} month={month} setMonth={setMonth} change={change} />}
         {section === "staff" && <StaffView data={data} month={month} change={change} />}
       </main>
     </div>

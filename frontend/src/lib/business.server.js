@@ -2,12 +2,12 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getPersistentDataDir } from "./siteConfig.server";
-import { ATTENDANCE_STATUSES, EXPENSE_CATEGORIES, PAYMENT_METHODS, REVENUE_SOURCES } from "./business";
+import { ATTENDANCE_STATUSES, billTotals, EXPENSE_CATEGORIES, PAYMENT_METHODS, REVENUE_SOURCES } from "./business";
 
 /** Thrown for input problems, so the API can answer 400 with the message. */
 export class BusinessInputError extends Error {}
 
-const EMPTY = { expenses: [], revenue: [], staff: [], attendance: {} };
+const EMPTY = { expenses: [], revenue: [], staff: [], attendance: {}, bills: [], lastBillNumber: 0 };
 
 // Live: ~/hirea-site-data (survives deploys). Local checkout: frontend/.hirea-data (gitignored).
 function dataDir() {
@@ -91,6 +91,35 @@ const BUILD = {
       active: r.active !== false,
     };
   },
+  bills: (r) => {
+    const customer = text(r.customer, 100);
+    if (customer.length < 2) throw new BusinessInputError("Please enter the customer's name.");
+    const items = (Array.isArray(r.items) ? r.items : []).slice(0, 100).map((item) => {
+      const name = text(item?.name, 150);
+      const qty = Math.round(Number(item?.qty) * 1000) / 1000;
+      if (!name) throw new BusinessInputError("Please enter a name for every item.");
+      if (!Number.isFinite(qty) || qty <= 0 || qty > 1e6) throw new BusinessInputError("Please enter a valid quantity.");
+      return { name, qty, rate: amount(item.rate) };
+    });
+    if (items.length === 0) throw new BusinessInputError("Please add at least one item.");
+    const discount = r.discount === "" || r.discount == null ? 0 : amount(r.discount, { allowZero: true });
+    const gstRate = Number(r.gstRate || 0);
+    if (!Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100) throw new BusinessInputError("Please enter a valid GST %.");
+    const totals = billTotals({ items, discount, gstRate });
+    if (totals.taxable < 0) throw new BusinessInputError("The discount is more than the bill amount.");
+    return {
+      date: date(r.date),
+      customer,
+      phone: text(r.phone, 30),
+      items,
+      discount,
+      gstRate,
+      gstin: text(r.gstin, 15).toUpperCase(),
+      method: oneOf(r.method, PAYMENT_METHODS, "payment method"),
+      cancelled: r.cancelled === true,
+      ...totals,
+    };
+  },
 };
 
 function applyChange(data, { action, type, record, id, date: day, status }) {
@@ -109,7 +138,12 @@ function applyChange(data, { action, type, record, id, date: day, status }) {
   if (action === "save") {
     const clean = BUILD[type](record ?? {});
     if (!record?.id) {
-      list.push({ id: randomUUID(), ...clean, createdAt: new Date().toISOString() });
+      const entry = { id: randomUUID(), ...clean, createdAt: new Date().toISOString() };
+      if (type === "bills") {
+        data.lastBillNumber += 1; // numbers are never reused
+        entry.number = data.lastBillNumber;
+      }
+      list.push(entry);
       return;
     }
     const index = list.findIndex((item) => item.id === record.id);
@@ -117,8 +151,8 @@ function applyChange(data, { action, type, record, id, date: day, status }) {
     list[index] = { ...list[index], ...clean };
     return;
   }
-  // Staff are marked as left instead of deleted, so their attendance history stays readable.
-  if (action === "delete" && type !== "staff") {
+  // Staff are marked as left and bills as cancelled instead of deleted, so the history stays complete.
+  if (action === "delete" && type !== "staff" && type !== "bills") {
     data[type] = list.filter((item) => item.id !== id);
     return;
   }
