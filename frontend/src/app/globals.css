@@ -1,5 +1,3 @@
-@import "locomotive-scroll/dist/locomotive-scroll.css";
-
 :root {
   --bg-ivory: #faf8f5;
   --bg-linen: #f5f1eb;
@@ -29,7 +27,8 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: hidden; /* older browsers */
+  overflow-x: clip; /* unlike hidden, this keeps position: sticky working */
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -807,12 +806,6 @@ img {
 
 /* Phones: header stays on top, touch targets are finger-sized, nothing overflows */
 @media (max-width: 768px) {
-  /* "clip" hides overflow like "hidden", but lets the sticky header work */
-  html,
-  body {
-    overflow-x: clip;
-  }
-
   .header-inner {
     height: 64px;
     gap: 8px;

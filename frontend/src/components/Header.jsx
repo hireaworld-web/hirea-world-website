@@ -470,8 +470,7 @@ export default function Header() {
         </div>
       )}
 
-      {/* Coming Soon Modal: rendered in <body> because the smooth-scroll container is transformed,
-          which would position a fixed overlay against the whole page instead of the screen */}
+      {/* Coming Soon Modal: rendered in <body> so no parent element can affect its position */}
       {comingSoonOpen && createPortal(
         <div
           style={{

@@ -6,7 +6,7 @@ import Cursor from "./Cursor";
 import EditorToolbar from "./EditorToolbar";
 import Footer from "./Footer";
 import Header from "./Header";
-import SmoothScrollProvider from "./SmoothScrollProvider";
+import ScrollReveal from "./ScrollReveal";
 
 // Public website frame. The business dashboard (/admin) has its own layout, so it skips all of this.
 export default function SiteChrome({ children }) {
@@ -16,11 +16,11 @@ export default function SiteChrome({ children }) {
   return (
     <>
       <Cursor />
-      <SmoothScrollProvider>
+      <ScrollReveal>
         <Header />
         <main>{children}</main>
         <Footer />
-      </SmoothScrollProvider>
+      </ScrollReveal>
       <ContactWidget />
       <EditorToolbar />
     </>

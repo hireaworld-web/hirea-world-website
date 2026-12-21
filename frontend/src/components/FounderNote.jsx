@@ -16,7 +16,6 @@ export default function FounderNote() {
         <EditableImage
           path="founderNote.image"
           alt={brand.founderNote.founderName}
-          scrollSpeed={-0.7}
         />
       </div>
 

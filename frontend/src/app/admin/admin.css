@@ -1,6 +1,3 @@
-/* The site-wide overflow-x: hidden on body stops position: sticky from working. */
-body:has(.adm) { overflow-x: visible; }
-
 .adm, .adm-center { --rev: #2a78d6; --exp: #c8662b; min-height: 100vh; color: var(--text-primary); font-size: 14px; line-height: 1.5; }
 .adm { display: grid; grid-template-columns: 232px minmax(0, 1fr); background: var(--bg-linen); }
 .adm-center { display: grid; place-items: center; padding: 20px; background: var(--bg-linen); }

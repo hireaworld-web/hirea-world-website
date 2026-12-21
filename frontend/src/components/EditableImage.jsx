@@ -21,7 +21,6 @@ export default function EditableImage({
   alt,
   className = "",
   style = {},
-  scrollSpeed,
   buttonPosition = "bottom-right",
   fallback = "",
 }) {
@@ -40,9 +39,6 @@ export default function EditableImage({
     alt,
     className,
     style,
-    ...(scrollSpeed !== undefined
-      ? { "data-scroll": true, "data-scroll-speed": String(scrollSpeed) }
-      : {}),
   };
 
   if (!isEditMode) {

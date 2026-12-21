@@ -4,7 +4,7 @@ Full-stack luxury fashion website inspired by the editorial layout in `WhatsApp 
 
 ## Tech Stack
 - **Frontend:** Next.js 15 (App Router), React 19
-- **Animations & Smooth Scroll:** GSAP (`gsap` + `ScrollTrigger`), Locomotive Scroll (`locomotive-scroll`), and custom GSAP magnetic cursor (`frontend/src/lib/cursor.js`)
+- **Animations:** GSAP reveals on native browser scrolling, and a custom GSAP magnetic cursor (`frontend/src/lib/cursor.js`)
 - **Backend:** Node.js + Express REST API (`backend/src/server.js`, port `5050`)
 
 ## Running Locally

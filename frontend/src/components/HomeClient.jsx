@@ -44,6 +44,7 @@ export default function HomeClient() {
   useEffect(() => {
     if (slides.length <= 1 || isEditMode) return;
     const interval = setInterval(() => {
+      if (window.scrollY > window.innerHeight) return; // slides differ in height: do not move the page while it is read
       setActiveSlide((prev) => (prev + 1) % slides.length);
     }, 6500);
     return () => clearInterval(interval);
@@ -59,7 +60,6 @@ export default function HomeClient() {
           path={`${slidePrefix}.image`}
           alt={currentSlide.headline.replace("\n", " ")}
           className="hero-bg-image"
-          scrollSpeed={-1.2}
           buttonPosition="top-right"
         />
         <div className="hero-scrim" />
@@ -130,7 +130,6 @@ export default function HomeClient() {
             <EditableImage
               path="about.founderImage"
               alt="Sheetal Bheda in the hiréa Studio"
-              scrollSpeed={-0.8}
             />
           </div>
 
@@ -159,7 +158,6 @@ export default function HomeClient() {
               <EditableImage
                 path="atelierImage"
                 alt="hiréa Atelier Flagship Boutique"
-                scrollSpeed={-0.7}
               />
             </div>
           ) : (
@@ -173,7 +171,6 @@ export default function HomeClient() {
               <EditableImage
                 path="atelierImage"
                 alt="hiréa Atelier Flagship Boutique"
-                scrollSpeed={-0.7}
               />
             </Link>
           )}
@@ -240,7 +237,6 @@ export default function HomeClient() {
             <EditableImage
               path="closingBanner.image"
               alt="Handwoven handloom texture close-up"
-              scrollSpeed={-0.6}
             />
           </div>
 
