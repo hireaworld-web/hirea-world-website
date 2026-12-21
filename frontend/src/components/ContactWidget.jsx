@@ -54,7 +54,7 @@ export default function ContactWidget() {
     setError("");
     if (name.trim().length < 2) return setError("Please enter your name.");
     if (wantsEmail ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.trim()) : contact.replace(/\D/g, "").length < 7) {
-      return setError(wantsEmail ? "Please enter a valid email." : "Please enter a valid phone number.");
+      return setError(wantsEmail ? "Please enter a valid email." : "Please enter a valid contact number.");
     }
     setSubmitting(true);
     try {
@@ -79,7 +79,7 @@ export default function ContactWidget() {
   };
 
   const text = (path, value, props = {}) =>
-    isEditMode && hasConfig ? <EditableText path={path} {...props} /> : <span className={props.className} style={props.style}>{value}</span>;
+    isEditMode && hasConfig ? <EditableText path={path} {...props} /> : <span className={props.className} style={props.as === "p" ? { display: "block", ...props.style } : props.style}>{value}</span>;
 
   const bottom = isEditMode ? 96 : 22;
   const total = questions.length;
@@ -153,8 +153,13 @@ export default function ContactWidget() {
           <div style={{ padding: "16px 16px 18px" }}>
             {onQuestion && (
               <>
+                {step === 0 &&
+                  text("contactWidget.intro", cfg.intro, {
+                    as: "p",
+                    style: { fontSize: 13, color: "var(--text-secondary)", marginBottom: 14 },
+                  })}
                 <p style={{ fontSize: 10.5, letterSpacing: "0.16em", color: "var(--text-muted)", marginBottom: 6 }}>
-                  QUESTION {step + 1} OF {total}
+                  QUESTION {step + 1} OF {total + 2}
                 </p>
                 {text(`contactWidget.questions.${step}.question`, questions[step].question, {
                   as: "p",
@@ -188,14 +193,17 @@ export default function ContactWidget() {
 
             {step === total && !isEditMode && (
               <form onSubmit={submit}>
-                <p style={{ fontSize: 17, fontWeight: 500, marginBottom: 6 }}>Almost done!</p>
-                <p style={{ fontSize: 12.5, color: "var(--text-secondary)", marginBottom: 14 }}>
-                  So we can reach you on {reachBy || "your preferred channel"}:
+                <p style={{ fontSize: 10.5, letterSpacing: "0.16em", color: "var(--text-muted)", marginBottom: 6 }}>
+                  QUESTIONS {total + 1} &amp; {total + 2} OF {total + 2}
+                </p>
+                <p style={{ fontSize: 17, fontWeight: 500, marginBottom: 14 }}>
+                  Name &amp; {wantsEmail ? "Email" : "Contact Number"}
                 </p>
                 <input
                   type="text"
                   autoComplete="name"
-                  placeholder="Your name"
+                  placeholder="Name"
+                  aria-label="Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   style={inputStyle}
@@ -203,7 +211,8 @@ export default function ContactWidget() {
                 <input
                   type={wantsEmail ? "email" : "tel"}
                   autoComplete={wantsEmail ? "email" : "tel"}
-                  placeholder={wantsEmail ? "Your email" : "Your phone / WhatsApp number"}
+                  placeholder={wantsEmail ? "Email" : "Contact Number"}
+                  aria-label={wantsEmail ? "Email" : "Contact Number"}
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                   style={inputStyle}

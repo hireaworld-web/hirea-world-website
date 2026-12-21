@@ -92,7 +92,10 @@ router.get("/collections/:slug", (req, res) => {
   return res.json({ ok: true, data: item });
 });
 
-router.get("/contact", async (_req, res, next) => {
+router.get("/contact", async (req, res, next) => {
+  if (!verifyEditorPassword(req.get("x-editor-password") || "")) {
+    return res.status(401).json({ ok: false, error: "Unauthorized" });
+  }
   try {
     const inquiries = await getInquiries();
     res.json({

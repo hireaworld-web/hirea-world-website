@@ -256,7 +256,9 @@ export async function readSiteConfig() {
 }
 
 export function verifyEditorPassword(password) {
-  const expected = process.env.EDITOR_PASSWORD || "hirea@gmail.com";
+  // No fallback on purpose: without EDITOR_PASSWORD the editor and inquiry lists stay locked.
+  const expected = (process.env.EDITOR_PASSWORD || "").trim();
+  if (!expected) return false;
   return typeof password === "string" && password.trim() === expected;
 }
 

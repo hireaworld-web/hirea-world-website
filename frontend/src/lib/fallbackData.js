@@ -204,24 +204,17 @@ export const FALLBACK_COLLECTION = [
 
 export const DEFAULT_CONTACT_WIDGET = {
   buttonLabel: "Contact Us",
-  title: "How can we help?",
+  title: "hiréa — Get to Know You",
+  intro: "Tell us a little about yourself.",
   questions: [
     {
-      question: "What brings you to hiréa?",
-      options: ["Shop a piece", "Custom / bespoke fitting", "Bridal / trousseau", "Wholesale / stockist", "Press & collaborations"],
+      question: "Set Preference",
+      options: ["2-piece sets", "3-piece sets", "Both"],
     },
     {
-      question: "Which pieces interest you?",
-      options: ["Outerwear", "Ensembles", "Dresses & Tunics", "Not sure yet"],
-    },
-    {
-      question: "When are you planning to buy?",
-      options: ["This week", "This month", "In 1–3 months", "Just exploring"],
-    },
-    {
-      question: "How should we reach you?",
-      options: ["WhatsApp", "Phone call", "Email"],
+      question: "Style Preference",
+      options: ["Contemporary ethnic", "Minimal luxury", "Everyday wear", "Statement wear"],
     },
   ],
-  thankYou: "Thank you! Our atelier team will get in touch with you shortly.",
+  thankYou: "Thank you for your interest in hiréa — Wearable Architecture.",
 };

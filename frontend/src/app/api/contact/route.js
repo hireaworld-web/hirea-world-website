@@ -1,6 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { verifyEditorPassword } from "@/lib/siteConfig.server";
+
+export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATA_FILE = path.join(process.env.VERCEL ? "/tmp" : process.cwd(), "hirea-inquiries.json");
@@ -15,7 +18,11 @@ async function readInquiries() {
   }
 }
 
-export async function GET() {
+// List submissions (editor password required, header x-editor-password)
+export async function GET(request) {
+  if (!verifyEditorPassword(request.headers.get("x-editor-password") || "")) {
+    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
   const inquiries = await readInquiries();
   return NextResponse.json({
     ok: true,

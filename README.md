@@ -41,6 +41,9 @@ npm run dev:frontend
 - `GET /api/collections` — Collection items (supports `?category=`, `?search=`, `?featured=true`)
 - `GET /api/collections/:slug` — Single piece lookup
 - `POST /api/contact` — Submit Contact Us / Atelier appointment form (validated & saved to `backend/src/data/inquiries.json`)
-- `GET /api/contact` — Retrieve saved inquiries
+- `GET /api/contact` — Retrieve saved inquiries (requires header `x-editor-password`)
+
+## Editor Password
+Set `EDITOR_PASSWORD` in the hosting environment variables. There is no default: until it is set, Edit Mode and the saved inquiry lists stay locked.
 - `POST /api/newsletter` — Subscribe to the Atelier Journal (`backend/src/data/newsletter.json`)
 

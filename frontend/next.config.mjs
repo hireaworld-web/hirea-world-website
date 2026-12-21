@@ -26,8 +26,9 @@ const nextConfig = {
     return {
       beforeFiles: [
         {
-          source: "/api/:path*",
-          destination: `${externalApi}/api/:path*`,
+          // quick-inquiry (contact widget) is only implemented in Next.js, so it is not proxied.
+          source: "/api/:path((?!quick-inquiry(?:/|$)).*)",
+          destination: `${externalApi}/api/:path`,
         },
       ],
     };

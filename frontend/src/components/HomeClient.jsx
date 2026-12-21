@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { useEditor } from "./EditorContext";
 import EditableText from "./EditableText";
 import EditableImage from "./EditableImage";
+import FounderNote from "./FounderNote";
 
 export default function HomeClient() {
   const { siteConfig: brand, isEditMode } = useEditor();
@@ -263,6 +264,9 @@ export default function HomeClient() {
           </div>
         </div>
       </section>
+
+      {/* 6. Founder's Note (same section as the About page) */}
+      <FounderNote />
     </div>
   );
 }

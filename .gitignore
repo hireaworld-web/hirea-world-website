@@ -13,6 +13,9 @@ out/
 .env*.local
 backend/src/data/inquiries.json
 backend/src/data/newsletter.json
+quick-inquiries.json
+hirea-inquiries.json
+hirea-newsletter.json
 
 # OS & logs
 .DS_Store

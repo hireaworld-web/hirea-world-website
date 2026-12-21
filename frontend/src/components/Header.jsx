@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bookmark, Menu, Search, ShoppingBag, User, X, Trash2 } from "lucide-react";
@@ -10,8 +11,8 @@ import EditableText from "./EditableText";
 import { filterCollection, getCollectionItems } from "@/lib/collection";
 
 const NAV_ITEMS = [
-  { label: "Shop", href: "/collection" },
-  { label: "About", href: "/about" },
+  { label: "Shop", href: "/collection", comingSoon: "Shop" },
+  { label: "About", href: "/about", comingSoon: "About Us" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -19,7 +20,7 @@ export default function Header() {
   const pathname = usePathname();
   const { bag, wishlist, bagOpen, setBagOpen, searchOpen, setSearchOpen, removeFromBag } =
     useApp();
-  const { siteConfig } = useEditor();
+  const { siteConfig, isEditMode } = useEditor();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [comingSoonFeature, setComingSoonFeature] = useState(null);
   const [query, setQuery] = useState("");
@@ -44,6 +45,15 @@ export default function Header() {
       clearTimeout(timer);
     };
   }, [query, searchOpen, siteConfig]);
+
+  // Shop and About show "Coming Soon" to visitors; in Edit Mode they still open so the pages can be edited.
+  const handleNavClick = (event, item) => {
+    setMobileOpen(false);
+    if (item.comingSoon && !isEditMode) {
+      event.preventDefault();
+      setComingSoonFeature(item.comingSoon);
+    }
+  };
 
   return (
     <>
@@ -73,6 +83,7 @@ export default function Header() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    onClick={(event) => handleNavClick(event, item)}
                     className={`nav-link ${isActive ? "is-active" : ""}`}
                     data-cursor-magnetic
                   >
@@ -195,7 +206,7 @@ export default function Header() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(event) => handleNavClick(event, item)}
                     className="font-serif"
                     style={{
                       fontSize: 28,
@@ -470,13 +481,14 @@ export default function Header() {
         </div>
       )}
 
-      {/* Coming Soon Modal */}
-      {comingSoonFeature && (
+      {/* Coming Soon Modal: rendered in <body> because the smooth-scroll container is transformed,
+          which would position a fixed overlay against the whole page instead of the screen */}
+      {comingSoonFeature && createPortal(
         <div
           style={{
             position: "fixed",
             inset: 0,
-            zIndex: 240,
+            zIndex: 460,
             backgroundColor: "rgba(36, 20, 7, 0.55)",
             backdropFilter: "blur(6px)",
             display: "flex",
@@ -557,7 +569,8 @@ export default function Header() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
