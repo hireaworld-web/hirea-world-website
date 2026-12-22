@@ -796,12 +796,60 @@ img {
   }
 }
 
-.insta-embed {
-  display: block;
+.insta-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 300px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.insta-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.insta-head a:hover {
+  color: var(--text-primary);
+}
+
+.insta-head .insta-follow {
+  padding: 5px 14px;
+  border: 1px solid var(--text-primary);
+  color: var(--text-primary);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.insta-head .insta-follow:hover {
+  background-color: var(--bg-espresso);
+  color: var(--bg-ivory);
+}
+
+/* One row of the 3 newest posts: the embed's 147px profile header is moved out of view */
+.insta-strip {
+  position: relative;
   width: 100%;
-  max-width: 340px;
-  border: 1px solid var(--border-sand);
-  background-color: #fff;
+  max-width: 300px;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  background-color: var(--border-sand);
+}
+
+.insta-strip iframe {
+  position: absolute;
+  top: -147px;
+  left: 0;
+  width: 100%;
+  height: 600px;
+  border: 0;
 }
 
 /* Phones: header stays on top, touch targets are finger-sized, nothing overflows */
