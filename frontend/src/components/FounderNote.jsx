@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { useEditor } from "./EditorContext";
 import EditableText from "./EditableText";
 import EditableImage from "./EditableImage";
@@ -62,16 +60,6 @@ export default function FounderNote() {
             as="p"
             style={{ fontSize: 12.5, letterSpacing: "0.14em", color: "var(--text-muted)", marginTop: 4 }}
           />
-        </div>
-
-        <div style={{ marginTop: 30, display: "flex", gap: 14, flexWrap: "wrap" }}>
-          <Link href="/collection" className="btn-espresso" data-cursor-magnetic>
-            <EditableText path="aboutPage.primaryCta" fallback="Explore Collection" as="span" />{" "}
-            <ArrowRight size={14} />
-          </Link>
-          <Link href="/contact" className="btn-outline" data-cursor-magnetic>
-            <EditableText path="aboutPage.secondaryCta" fallback="Visit the Atelier" as="span" />
-          </Link>
         </div>
       </div>
     </section>

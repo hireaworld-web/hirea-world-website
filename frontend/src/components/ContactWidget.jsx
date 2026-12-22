@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { useApp } from "./AppContext";
 import { ArrowLeft, CheckCircle2, MessageCircle, X } from "lucide-react";
 import { useEditor } from "./EditorContext";
 import EditableText from "./EditableText";
@@ -18,7 +20,8 @@ export default function ContactWidget() {
   const questions = Array.isArray(cfg.questions) && cfg.questions.length ? cfg.questions : DEFAULT_CONTACT_WIDGET.questions;
   const hasConfig = Array.isArray(siteConfig?.contactWidget?.questions);
 
-  const [open, setOpen] = useState(false);
+  // Shared, so the Contact links in the menu and footer open this same popup.
+  const { contactOpen: open, setContactOpen: setOpen } = useApp();
   const [step, setStep] = useState(0); // 0..questions.length-1 = questions, questions.length = details, +1 = done
   const [answers, setAnswers] = useState([]);
   const [name, setName] = useState("");
@@ -34,10 +37,18 @@ export default function ContactWidget() {
     setError("");
   };
 
-  const toggle = () => {
-    if (open && step > questions.length) reset();
-    setOpen((o) => !o);
+  const close = () => {
+    if (step > questions.length) reset();
+    setOpen(false);
   };
+  const toggle = () => (open ? close() : setOpen(true));
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const choose = (option) => {
     const next = [...answers];
@@ -87,15 +98,33 @@ export default function ContactWidget() {
 
   return (
     <div style={{ position: "fixed", right: 22, bottom, zIndex: 445 }} data-cursor-theme="light">
-      {open && (
+      {/* Centered on the screen, in <body> so no parent element can affect its position */}
+      {open && createPortal(
+        <div
+          onClick={close}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 470,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+            backgroundColor: "rgba(36, 20, 7, 0.55)",
+            backdropFilter: "blur(6px)",
+          }}
+          data-cursor-theme="light"
+        >
         <div
           role="dialog"
+          aria-modal="true"
           aria-label={cfg.title}
+          onClick={(e) => e.stopPropagation()}
           style={{
-            position: "absolute",
-            right: 0,
-            bottom: "calc(100% + 12px)",
-            width: "min(360px, calc(100vw - 32px))",
+            position: "relative",
+            width: "min(400px, 100%)",
+            maxHeight: "calc(100vh - 32px)",
+            overflowY: "auto",
             backgroundColor: "var(--bg-ivory)",
             border: "1px solid var(--border-sand)",
             boxShadow: "0 24px 60px rgba(36, 20, 7, 0.28)",
@@ -130,7 +159,7 @@ export default function ContactWidget() {
             </div>
             <button
               type="button"
-              onClick={toggle}
+              onClick={close}
               aria-label="Close"
               style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", display: "flex" }}
             >
@@ -236,13 +265,15 @@ export default function ContactWidget() {
               <div style={{ textAlign: "center", paddingBlock: 12 }}>
                 <CheckCircle2 size={34} color={gold} style={{ marginBottom: 10 }} />
                 {text("contactWidget.thankYou", cfg.thankYou, { as: "p", multiline: true, style: { fontSize: 14, lineHeight: 1.6 } })}
-                <button type="button" className="btn-outline" style={{ marginTop: 16 }} onClick={() => { reset(); setOpen(false); }}>
+                <button type="button" className="btn-outline" style={{ marginTop: 16 }} onClick={close}>
                   Close
                 </button>
               </div>
             )}
           </div>
         </div>
+        </div>,
+        document.body
       )}
 
       <button

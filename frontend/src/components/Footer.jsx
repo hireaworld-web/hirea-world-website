@@ -10,12 +10,16 @@ import InstagramFeed from "./InstagramFeed";
 
 export default function Footer() {
   const { siteConfig, isEditMode, setLoginModalOpen, exitEditMode } = useEditor();
-  const { setComingSoonOpen } = useApp();
+  const { setComingSoonOpen, setContactOpen } = useApp();
 
   const handleNavClick = (event, item) => {
-    if (item.comingSoon && !isEditMode) {
+    if (isEditMode) return;
+    if (item.comingSoon) {
       event.preventDefault();
       setComingSoonOpen(true);
+    } else if (item.opensContactForm) {
+      event.preventDefault();
+      setContactOpen(true);
     }
   };
 

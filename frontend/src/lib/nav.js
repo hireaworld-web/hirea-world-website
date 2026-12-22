@@ -3,5 +3,5 @@ export const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/collection", comingSoon: true },
   { label: "About", href: "/about", comingSoon: true },
-  { label: "Contact", href: "/contact" },
+  { label: "Contact", href: "/contact", opensContactForm: true },
 ];

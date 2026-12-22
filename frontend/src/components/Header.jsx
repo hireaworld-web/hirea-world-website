@@ -13,7 +13,7 @@ import { NAV_ITEMS } from "@/lib/nav";
 
 export default function Header() {
   const pathname = usePathname();
-  const { bag, wishlist, bagOpen, setBagOpen, searchOpen, setSearchOpen, removeFromBag, comingSoonOpen, setComingSoonOpen } =
+  const { bag, wishlist, bagOpen, setBagOpen, searchOpen, setSearchOpen, removeFromBag, comingSoonOpen, setComingSoonOpen, setContactOpen } =
     useApp();
   const { siteConfig, isEditMode } = useEditor();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -40,12 +40,17 @@ export default function Header() {
     };
   }, [query, searchOpen, siteConfig]);
 
-  // Shop and About show "Coming Soon" to visitors; in Edit Mode they still open so the pages can be edited.
+  // For visitors, Shop and About show "Coming Soon" and Contact opens the contact form popup.
+  // In Edit Mode the links still open their pages, so the pages can be edited.
   const handleNavClick = (event, item) => {
     setMobileOpen(false);
-    if (item.comingSoon && !isEditMode) {
+    if (isEditMode) return;
+    if (item.comingSoon) {
       event.preventDefault();
       setComingSoonOpen(true);
+    } else if (item.opensContactForm) {
+      event.preventDefault();
+      setContactOpen(true);
     }
   };
 
@@ -520,14 +525,17 @@ export default function Header() {
             </p>
 
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-              <Link
-                href="/contact"
+              <button
+                type="button"
                 className="btn-espresso"
-                onClick={() => setComingSoonOpen(false)}
+                onClick={() => {
+                  setComingSoonOpen(false);
+                  setContactOpen(true);
+                }}
                 data-cursor-magnetic
               >
                 Contact
-              </Link>
+              </button>
               <button
                 type="button"
                 className="btn-outline"

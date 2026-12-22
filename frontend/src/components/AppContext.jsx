@@ -10,6 +10,7 @@ export function AppProvider({ children }) {
   const [bagOpen, setBagOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [comingSoonOpen, setComingSoonOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -72,6 +73,8 @@ export function AppProvider({ children }) {
         setSearchOpen,
         comingSoonOpen,
         setComingSoonOpen,
+        contactOpen,
+        setContactOpen,
         addToBag,
         removeFromBag,
         toggleWishlist,
